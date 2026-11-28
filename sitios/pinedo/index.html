@@ -774,7 +774,7 @@ function renderPlanta() {
   $('#fNum').textContent = p ? String(p).padStart(2, '0') : 'PB'; $('#fUp').disabled = p >= CONFIG.pisos; $('#fDn').disabled = p <= 0; $('#fTorreLbl').textContent = `Torre ${UI.torre} · piso`;
   $('#units').innerHTML = D.map(u => { const g = plU(u); if (!g) return ''; const c = COL[u.estado], on = selIds.includes(u.id), [lx, ly] = TP(g.lbl);
     const lab = u.estado === 'disponible' ? (u.precio ? money(u.precio) : 'Consultar') : ESTN[u.estado], mob = innerWidth < 860;
-    if (mob) return `<g data-id="${u.id}" class="ug"><polygon points="${pts(g.poly.map(TP))}" fill="${on ? CONFIG.colorAcento : c}" fill-opacity="${(on ? .34 : u.estado === 'disponible' ? .2 : .3) * OP}" stroke="${on ? CONFIG.colorAcento : c}" stroke-width="${on ? 7 : 4}"/><g class="ulbl"><rect x="${lx - 66}" y="${ly - 30}" width="132" height="60" rx="30" fill="rgba(11,13,18,.88)"/><circle cx="${lx - 38}" cy="${ly}" r="11" fill="${c}"/><text x="${lx - 18}" y="${ly + 12}" font-size="34" font-weight="800" fill="#F4F1EC" font-family="Plus Jakarta Sans,Inter">${u.id.slice(-3)}</text></g></g>`;
+    if (mob || AX) { const k = AX ? (mob ? .78 : .62) : 1; return `<g data-id="${u.id}" class="ug"><polygon points="${pts(g.poly.map(TP))}" fill="${on ? CONFIG.colorAcento : c}" fill-opacity="${(on ? .34 : u.estado === 'disponible' ? .2 : .3) * OP}" stroke="${on ? CONFIG.colorAcento : c}" stroke-width="${(on ? 7 : 4) * k}"/><g class="ulbl" transform="translate(${lx} ${ly}) scale(${k}) translate(${-lx} ${-ly})"><rect x="${lx - 66}" y="${ly - 30}" width="132" height="60" rx="30" fill="rgba(11,13,18,.88)"/><circle cx="${lx - 38}" cy="${ly}" r="11" fill="${c}"/><text x="${lx - 18}" y="${ly + 12}" font-size="34" font-weight="800" fill="#F4F1EC" font-family="Plus Jakarta Sans,Inter">${u.id.slice(-3)}</text></g></g>`; }
     return `<g data-id="${u.id}" class="ug"><polygon points="${pts(g.poly.map(TP))}" fill="${on ? CONFIG.colorAcento : c}" fill-opacity="${(on ? .3 : u.estado === 'disponible' ? .16 : .26) * OP}" stroke="${on ? CONFIG.colorAcento : c}" stroke-width="${on ? 6 : 3.5}" stroke-linejoin="round"/>
      <g class="ulbl" style="opacity:${UI.sel && !on ? .55 : 1}" transform="translate(${lx} ${ly}) scale(${LS}) translate(${-lx} ${-ly})"><rect x="${lx - 152}" y="${ly - 34}" width="304" height="68" rx="34" fill="rgba(11,13,18,.86)" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
      <circle cx="${lx - 126}" cy="${ly}" r="8" fill="${c}"/>
@@ -786,14 +786,14 @@ function renderPlanta() {
   sel ? (sel.opc ? renderFicha(sel) : renderFicha(sel)) : renderListaPiso(D);
 }
 function pintarOri(TP, W, H, mode) {
-  const O = CONFIG.orientacion, mob = innerWidth < 860, fs = mob ? 40 : 26, M = O ? (mode === 'axo' ? fs * 2.6 : fs * 2.4) : 0;
+  const O = CONFIG.orientacion, mob = innerWidth < 860, AXm = mode === 'axo', fs = AXm ? (mob ? 24 : 19) : (mob ? 40 : 26), M = O ? (AXm ? fs * 2.2 : fs * 2.4) : 0;
   $('#plantaSvg').setAttribute('viewBox', `${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`);
   if (!O) { $('#ori').innerHTML = ''; return; }
   const c = TP([560, 700]), E = [['arriba', [560, 0]], ['abajo', [560, 1400]], ['izquierda', [0, 700]], ['derecha', [1120, 700]]];
   $('#ori').innerHTML = E.filter(e => O[e[0]]).map(([k, q]) => {
     let [x, y] = TP(q); const dx = x - c[0], dy = y - c[1], L = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) * 180 / Math.PI;
     const t = O[k], w = t.length * fs * .58 + fs * 2.2, h = fs * 1.75, vert = mode !== 'axo' && (k === 'izquierda' || k === 'derecha'), r = vert ? (k === 'izquierda' ? -90 : 90) : 0;
-    x += dx / L * M * .5; y += dy / L * M * .5;
+    if (AXm) { x += dx / L * fs * 2.6; y += dy / L * fs * 2.6; } else { x += dx / L * M * .5; y += dy / L * M * .5; }
     const hw = (vert ? h : w) / 2, hh = (vert ? w : h) / 2;
     x = Math.max(-M + hw + 4, Math.min(W + M - hw - 4, x)); y = Math.max(-M + hh + 4, Math.min(H + M - hh - 4, y));
     return `<g class="oriL" transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="rgba(11,13,18,.82)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
