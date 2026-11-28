@@ -77,7 +77,9 @@ body.heroMin #heroCard .hb,body.heroMin #heroCard>div:nth-child(2){display:none}
 #vPlanta{background:#0B0D12}
 #vPlanta .bgimg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) brightness(.35) saturate(1.2);transform:scale(1.05)}
 #plantaWrap{position:absolute;left:0;right:430px;top:70px;bottom:20px;display:flex;align-items:center;justify-content:center;padding:20px}
-#pMode{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:4px;padding:4px;border-radius:999px}#pMode button{border:0;background:transparent;color:var(--mu);font:600 12.5px/1 inherit;padding:8px 14px;border-radius:999px;cursor:pointer;transition:all .15s}#pMode button.on{background:var(--ac,#3B82F6);color:#fff}#pMode button:disabled{opacity:.35;cursor:not-allowed}
+#ori{pointer-events:none}
+@media(max-width:859px){#pMode{flex-direction:column;top:4px;right:4px;gap:2px;padding:3px;border-radius:14px}#pMode button{padding:7px 9px;font-size:11.5px}#pMode button[data-m=axo]{font-size:0}#pMode button[data-m=axo]::after{content:"Axo";font-size:11.5px}}
+#pMode{position:absolute;top:6px;right:8px;z-index:3;display:flex;gap:4px;padding:4px;border-radius:999px}#pMode button{border:0;background:transparent;color:var(--mu);font:600 12.5px/1 inherit;padding:8px 14px;border-radius:999px;cursor:pointer;transition:all .15s}#pMode button.on{background:var(--ac,#3B82F6);color:#fff}#pMode button:disabled{opacity:.35;cursor:not-allowed}
 #plantaSvg{width:100%;height:100%;-webkit-mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 78%,transparent 100%)}
 .ug{cursor:pointer}
 .ulbl{pointer-events:none;transition:opacity .2s}
@@ -372,7 +374,7 @@ body.ov #floorList{opacity:0;pointer-events:none;transform:translate(24px,-50%)}
 <section class="view" id="vPlanta">
  <div class="bgimg" style="background-image:url(img/torres-t.jpg)"></div>
  <div class="glass" id="floorStep"><div class="stepb"><button id="fUp" aria-label="Piso de arriba"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="fDn" aria-label="Piso de abajo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div><small id="fTorreLbl">Torre 1 · piso</small><div class="big num" id="fNum">09</div></div></div>
- <div id="plantaWrap"><div class="glass" id="pMode" role="group" aria-label="Tipo de vista"><button data-m="2d">2D</button><button data-m="3d">3D</button><button data-m="axo">Axonométrica</button></div><svg id="plantaSvg" viewBox="0 0 1120 1400" preserveAspectRatio="xMidYMid meet"><rect id="plantaBg" x="0" y="0" width="1120" height="1400" rx="34" fill="#F4F2EE"/><image id="plantaImg" href="img/planta_T1_T.png" width="1120" height="1400"/><g id="units"></g><g id="pins"></g></svg></div>
+ <div id="plantaWrap"><div class="glass" id="pMode" role="group" aria-label="Tipo de vista"><button data-m="2d">2D</button><button data-m="3d">3D</button><button data-m="axo">Axonométrica</button></div><svg id="plantaSvg" viewBox="0 0 1120 1400" preserveAspectRatio="xMidYMid meet"><rect id="plantaBg" x="0" y="0" width="1120" height="1400" rx="34" fill="#F4F2EE"/><image id="plantaImg" href="img/planta_T1_T.png" width="1120" height="1400"/><g id="ori"></g><g id="units"></g><g id="pins"></g></svg></div>
  <aside class="glass" id="side"><div id="sideBody"></div></aside>
 </section>
 
@@ -485,6 +487,7 @@ const CONFIG = {
   torres: [{"t": 1, "x0": 399, "x1": 928, "top": 111, "slabs": [263, 333, 391, 457, 514, 585, 642, 713, 771, 842, 908]}, {"t": 2, "x0": 928, "x1": 1415, "top": 111, "slabs": [267, 327, 396, 453, 524, 583, 655, 713, 781, 848, 914]}, {"t": 3, "x0": 1477, "x1": 1908, "top": 111, "slabs": [259, 330, 391, 460, 521, 593, 655, 726, 785, 852, 917]}, {"t": 4, "x0": 2063, "x1": 2511, "top": 111, "slabs": [259, 330, 391, 460, 521, 593, 655, 726, 785, 852, 917]}, {"t": 5, "x0": 2599, "x1": 3052, "top": 111, "slabs": [267, 327, 396, 453, 524, 583, 655, 713, 781, 848, 914]}, {"t": 6, "x0": 3052, "x1": 3594, "top": 111, "slabs": [263, 333, 391, 457, 514, 585, 642, 713, 771, 842, 908]}],
   pisos: 9,                               // PB + 9 pisos
   // Vistas del piso: 3D cenital (mismo marco que el plano 2D) y axonométrica (afín plano→axo: [a,b,c,d,e,f] → x'=ax+by+c, y'=dx+ey+f).
+  orientacion: {arriba: "Shopping Pinedo", abajo: "Estacionamiento", derecha: "Torres Pinedo", izquierda: "Mcal. López"},
   vistasPlanta: {"T": {"img3d": "img/planta3d_T.webp", "axo": {"img": "img/axo_T.webp", "w": 1097, "h": 947, "m": [0.39732, 0.50336, -7.033, -0.45455, 0.36299, 463.605]}}, "PB": {"img3d": "img/planta3d_PB.webp", "axo": {"img": "img/axo_PB.webp", "w": 978, "h": 898, "m": [0.36228, 0.43753, 9.597, -0.39495, 0.2962, 446.871]}}},
   plantas: {"PB":{"01":{"poly":[[30,34],[510,34],[510,230],[30,230]],"lbl":[326,130]},"09":{"poly":[[30,230],[430,230],[430,420],[30,420]],"lbl":[252,326]},"08":{"poly":[[110,420],[430,420],[430,730],[110,730]],"lbl":[296,526]},"07":{"poly":[[30,730],[430,730],[430,920],[30,920]],"lbl":[230,824]},"06":{"poly":[[30,920],[430,920],[430,1020],[260,1020],[260,1330],[110,1330],[110,1090],[30,1090]],"lbl":[270,1020]},"05":{"poly":[[260,1020],[670,1020],[670,1340],[260,1340]],"lbl":[484,1164]},"02":{"poly":[[510,10],[740,10],[740,80],[900,80],[900,260],[740,260],[740,350],[510,350]],"lbl":[694,186]},"03":{"poly":[[900,80],[1050,80],[1050,260],[1060,260],[1060,450],[740,450],[740,260],[900,260]],"lbl":[950,340]},"04":{"poly":[[740,450],[1060,450],[1060,640],[740,640]],"lbl":[910,550]}},"1":{"101":{"poly":[[30,34],[510,34],[510,230],[30,230]],"lbl":[340,130]},"109":{"poly":[[30,230],[430,230],[430,420],[30,420]],"lbl":[252,326]},"108":{"poly":[[110,420],[430,420],[430,730],[110,730]],"lbl":[296,526]},"107":{"poly":[[30,730],[430,730],[430,920],[30,920]],"lbl":[230,824]},"106":{"poly":[[30,920],[430,920],[430,1020],[260,1020],[260,1330],[110,1330],[110,1090],[30,1090]],"lbl":[264,1020]},"105":{"poly":[[260,1020],[670,1020],[670,1340],[260,1340]],"lbl":[500,1164]},"102":{"poly":[[510,10],[740,10],[740,80],[900,80],[900,260],[740,260],[740,350],[510,350]],"lbl":[680,186]},"103":{"poly":[[900,80],[1050,80],[1050,260],[1060,260],[1060,450],[740,450],[740,260],[900,260]],"lbl":[950,340]},"104":{"poly":[[740,450],[1060,450],[1060,640],[740,640]],"lbl":[910,550]}},"T":{"01":{"poly":[[30,34],[510,34],[510,230],[30,230]],"lbl":[340,130]},"12":{"poly":[[30,230],[430,230],[430,420],[30,420]],"lbl":[250,326]},"11":{"poly":[[110,420],[430,420],[430,730],[110,730]],"lbl":[290,526]},"10":{"poly":[[30,730],[430,730],[430,920],[30,920]],"lbl":[230,824]},"09":{"poly":[[30,920],[430,920],[430,1020],[260,1020],[260,1330],[110,1330],[110,1090],[30,1090]],"lbl":[264,1020]},"08":{"poly":[[260,1020],[670,1020],[670,1340],[260,1340]],"lbl":[500,1164]},"07":{"poly":[[670,1150],[1060,1150],[1060,1330],[670,1330]],"lbl":[830,1240]},"06":{"poly":[[740,960],[1060,960],[1060,1150],[740,1150]],"lbl":[920,1044]},"05":{"poly":[[740,640],[1060,640],[1060,960],[740,960]],"lbl":[876,844]},"04":{"poly":[[740,450],[1060,450],[1060,640],[740,640]],"lbl":[910,550]},"02":{"poly":[[510,10],[740,10],[740,80],[900,80],[900,260],[740,260],[740,350],[510,350]],"lbl":[660,186]},"03":{"poly":[[900,80],[1050,80],[1050,260],[1060,260],[1060,450],[740,450],[740,260],[900,260]],"lbl":[950,340]}}},                   // polígonos de cada depto sobre img/planta_T1_<PB|1|T>.png (1120×1400)
   tipologias: {
@@ -777,9 +780,25 @@ function renderPlanta() {
      <circle cx="${lx - 126}" cy="${ly}" r="8" fill="${c}"/>
      <text x="${lx - 110}" y="${ly - 4}" font-size="22" font-weight="800" fill="#F4F1EC" font-family="Plus Jakarta Sans,Inter">${p ? 'Depto ' + u.num : 'PB ' + u.num}</text>
      <text x="${lx - 110}" y="${ly + 21}" font-size="15" font-weight="600" fill="rgba(244,241,236,.75)" font-family="Plus Jakarta Sans,Inter">${u.dorm ? u.dorm + 'D' : 'Studio'} · ${u.m2} m² · ${lab}</text></g></g>`; }).join('');
+  pintarOri(TP, W, H, mode);
   $$('#units .ug').forEach(g => g.onclick = () => selUnidad(g.dataset.id));
   $('#pins').innerHTML = '';
   sel ? (sel.opc ? renderFicha(sel) : renderFicha(sel)) : renderListaPiso(D);
+}
+function pintarOri(TP, W, H, mode) {
+  const O = CONFIG.orientacion, mob = innerWidth < 860, fs = mob ? 40 : 26, M = O ? (mode === 'axo' ? fs * 2.6 : fs * 2.4) : 0;
+  $('#plantaSvg').setAttribute('viewBox', `${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`);
+  if (!O) { $('#ori').innerHTML = ''; return; }
+  const c = TP([560, 700]), E = [['arriba', [560, 0]], ['abajo', [560, 1400]], ['izquierda', [0, 700]], ['derecha', [1120, 700]]];
+  $('#ori').innerHTML = E.filter(e => O[e[0]]).map(([k, q]) => {
+    let [x, y] = TP(q); const dx = x - c[0], dy = y - c[1], L = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) * 180 / Math.PI;
+    const t = O[k], w = t.length * fs * .58 + fs * 2.2, h = fs * 1.75, vert = mode !== 'axo' && (k === 'izquierda' || k === 'derecha'), r = vert ? (k === 'izquierda' ? -90 : 90) : 0;
+    x += dx / L * M * .5; y += dy / L * M * .5;
+    const hw = (vert ? h : w) / 2, hh = (vert ? w : h) / 2;
+    x = Math.max(-M + hw + 4, Math.min(W + M - hw - 4, x)); y = Math.max(-M + hh + 4, Math.min(H + M - hh - 4, y));
+    return `<g class="oriL" transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="rgba(11,13,18,.82)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+     <g transform="translate(${-w / 2 + fs * .95} 0) rotate(${a - r})"><path d="M${fs * .42} 0 L${-fs * .3} ${-fs * .34} L${-fs * .3} ${fs * .34}Z" fill="${CONFIG.colorAcento}"/></g>
+     <text x="${-w / 2 + fs * 1.7}" y="${fs * .36}" font-size="${fs}" font-weight="700" fill="#F4F1EC" font-family="Plus Jakarta Sans,Inter">${t}</text></g>`; }).join('');
 }
 function renderListaPiso(D) {
   const nd = D.filter(u => u.estado === 'disponible').length, O = OPS().filter(o => o.piso === UI.piso && o.estado === 'disponible');
