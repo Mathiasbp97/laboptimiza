@@ -52,7 +52,7 @@ main{flex:1;position:relative;overflow:hidden}
 #stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-#world img{width:2400px;height:1500px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#world img{width:var(--iw);height:var(--ih);user-select:none;-webkit-user-drag:none;pointer-events:none}
 .pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;pointer-events:auto}
 .pin i{width:var(--ps,40px);height:var(--ps,40px);border-radius:50%;display:grid;place-items:center;background:rgba(14,16,19,.82);border:1.5px solid rgba(243,239,230,.85);font:600 calc(var(--ps,40px)*.36)/1 'Plus Jakarta Sans';font-style:normal;color:var(--tx);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s,background .15s,border-color .15s}
 .pin span{position:absolute;left:calc(100% + 8px);white-space:nowrap;font-size:calc(var(--ps,40px)*.36);font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(14,16,19,.86);opacity:0;transform:translateX(-4px);transition:opacity .15s,transform .15s;pointer-events:none}
@@ -151,7 +151,7 @@ Showroom de vivienda unifamiliar en formato "house tour" (dollhouse 3D + planta 
   <header>
     <div class="brand"><b id="hTitle"></b><small id="hSub"></small></div>
     <nav class="tabs" id="tabs">
-      <button data-v="axo" class="on">Planta 3D</button>
+      <button data-v="axo" class="on">Vista aérea</button>
       <button data-v="top">Planta</button>
       <button data-v="gal">Galería</button>
     </nav>
@@ -209,7 +209,7 @@ const CONFIG = {
   hero:       "img/r02.webp",
   tourMs:     4200
 };
-const ROOMS = [{"id": "acceso", "n": "Acceso", "img": [1, 2, 3], "top": [97.92, 42.0], "axo": [85.63, 15.61]}, {"id": "estar", "n": "Estar", "img": [6, 7, 8], "top": [84.86, 30.0], "axo": [71.37, 15.65]}, {"id": "comedor", "n": "Comedor", "img": [5], "top": [85.2, 45.02], "axo": [76.09, 24.19]}, {"id": "cocina", "n": "Cocina", "img": [4, 9, 10, 11, 12, 13], "top": [85.2, 56.45], "axo": [79.47, 30.81]}, {"id": "galeria", "n": "Galería", "img": [14, 15], "top": [72.08, 63.02], "axo": [70.66, 41.65]}, {"id": "pasillo", "n": "Pasillo", "img": [16], "top": [41.67, 10.0], "axo": [30.0, 27.19]}, {"id": "dormp", "n": "Dormitorio principal", "img": [17, 18, 19, 20, 21], "top": [61.67, 22.0], "axo": [49.97, 23.43]}, {"id": "banop", "n": "Baño principal", "img": [24, 25], "top": [68.75, 24.67], "axo": [56.57, 21.19]}, {"id": "dorm1", "n": "Dormitorio 1", "img": [22], "top": [49.17, 21.33], "axo": [39.51, 29.75]}, {"id": "bano2", "n": "Baño secundario", "img": [26, 27], "top": [56.67, 18.67], "axo": [44.88, 24.18]}, {"id": "dorm2", "n": "Dormitorio 2", "img": [23], "top": [37.08, 22.67], "axo": [30.0, 37.0]}, {"id": "banos", "n": "Baño social", "img": [28], "top": [81.14, 70.0], "axo": [80.15, 40.85]}, {"id": "lavadero", "n": "Lavadero", "img": [31], "top": [80.83, 64.0], "axo": [78.12, 37.53]}, {"id": "dserv", "n": "Dormitorio de servicio", "img": [29, 30], "top": [85.83, 84.0], "axo": [88.15, 46.45]}, {"id": "piscina", "n": "Piscina y jardín", "img": [39, 40, 41, 42, 43, 44, 45, 46], "top": [47.92, 74.67], "axo": [54.28, 61.36]}, {"id": "quincho", "n": "Quincho", "img": [32, 33, 34], "top": [25.83, 84.0], "axo": [38.92, 78.61]}, {"id": "banoq", "n": "Baño quincho", "img": [35], "top": [10.83, 77.33], "axo": [24.64, 82.78]}, {"id": "dormq", "n": "Dormitorio quincho", "img": [36], "top": [10.83, 86.0], "axo": [27.21, 87.81]}, {"id": "sauna", "n": "Sauna", "img": [37], "top": [11.03, 70.98], "axo": [22.92, 78.99]}, {"id": "deposito", "n": "Depósito", "img": [38], "top": [12.5, 64.0], "axo": [22.06, 74.15]}];
+const ROOMS = [{"id": "acceso", "n": "Acceso", "img": [1, 2, 3], "top": [97.92, 42.0], "axo": [57.32, 17.93]}, {"id": "estar", "n": "Estar", "img": [6, 7, 8], "top": [84.86, 30.0], "axo": [49.57, 17.95]}, {"id": "comedor", "n": "Comedor", "img": [5], "top": [85.2, 45.02], "axo": [52.14, 22.82]}, {"id": "cocina", "n": "Cocina", "img": [4, 9, 10, 11, 12, 13], "top": [85.2, 56.45], "axo": [53.97, 26.6]}, {"id": "galeria", "n": "Galería", "img": [14, 15], "top": [72.08, 63.02], "axo": [49.19, 32.79]}, {"id": "pasillo", "n": "Pasillo", "img": [16], "top": [41.67, 10.0], "axo": [27.12, 24.54]}, {"id": "dormp", "n": "Dormitorio principal", "img": [17, 18, 19, 20, 21], "top": [61.67, 22.0], "axo": [37.96, 22.4]}, {"id": "banop", "n": "Baño principal", "img": [24, 25], "top": [68.75, 24.67], "axo": [41.54, 21.11]}, {"id": "dorm1", "n": "Dormitorio 1", "img": [22], "top": [49.17, 21.33], "axo": [32.28, 26.0]}, {"id": "bano2", "n": "Baño secundario", "img": [26, 27], "top": [56.67, 18.67], "axo": [35.19, 22.82]}, {"id": "dorm2", "n": "Dormitorio 2", "img": [23], "top": [37.08, 22.67], "axo": [27.11, 30.13]}, {"id": "banos", "n": "Baño social", "img": [28], "top": [81.14, 70.0], "axo": [54.34, 32.33]}, {"id": "lavadero", "n": "Lavadero", "img": [31], "top": [80.83, 64.0], "axo": [53.24, 30.44]}, {"id": "dserv", "n": "Dormitorio de servicio", "img": [29, 30], "top": [85.83, 84.0], "axo": [58.68, 35.52]}, {"id": "piscina", "n": "Piscina y jardín", "img": [39, 40, 41, 42], "top": [47.92, 74.67], "axo": [40.3, 44.03]}, {"id": "quincho", "n": "Quincho", "img": [32, 33, 34], "top": [25.83, 84.0], "axo": [31.96, 53.87]}, {"id": "banoq", "n": "Baño quincho", "img": [35], "top": [10.83, 77.33], "axo": [24.21, 56.25]}, {"id": "dormq", "n": "Dormitorio quincho", "img": [36], "top": [10.83, 86.0], "axo": [25.6, 59.12]}, {"id": "sauna", "n": "Sauna", "img": [37], "top": [11.03, 70.98], "axo": [23.27, 54.09]}, {"id": "deposito", "n": "Depósito", "img": [38], "top": [12.5, 64.0], "axo": [22.81, 51.33]}, {"id": "canchas", "n": "Canchas y jardín", "img": [43, 44, 45, 46], "top": null, "axo": [66.87, 63.94]}];
 const $=s=>document.querySelector(s);
 document.documentElement.style.setProperty('--ac',CONFIG.colorAcento);
 document.title=`${CONFIG.producto} · ${CONFIG.ubicacion.split(' · ')[0]} — Recorrido interactivo`;
@@ -222,36 +222,38 @@ let view='axo', cur=-1, pic=0, tourT=null;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
 
 /* --- Pan & zoom --- */
-const stage=$('#stage'), world=$('#world'); const IW=2400, IH=1500;
+const stage=$('#stage'), world=$('#world'); const DIM={axo:[3600,2250],top:[2400,1500]}; let IW=3600, IH=2250;
 let S=1,TX=0,TY=0, minS=.2;
-function apply(anim){ world.style.transition=anim?'transform .6s cubic-bezier(.2,.7,.2,1)':'none'; world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`; world.style.setProperty('--ps',(40/Math.max(S,.35)*(innerWidth<760?.82:1))+'px'); }
+function apply(anim){ world.style.transition=anim?'transform .6s cubic-bezier(.2,.7,.2,1)':'none'; world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`; world.style.setProperty('--ps',(34/Math.max(S,.18)*(innerWidth<760?.8:1))+'px'); }
 function clamp(){ const w=stage.clientWidth,h=stage.clientHeight, sw=IW*S, sh=IH*S; const on=!$('#card').classList.contains('off');
   const sx=on&&innerWidth>=760?w*.35:0, sy=on?(innerWidth<760?h*.55:h*.2):0;
   TX = sw<=w-sx ? (w-sw)/2 : Math.min(sx,Math.max(w-sw,TX)); TY = sh<=h-sy ? (h-sh)/2 : Math.min(h*.08,Math.max(h-sh-sy,TY)); }
-function fit(anim){ const w=stage.clientWidth,h=stage.clientHeight; S=Math.min(w/IW,h/IH); if(innerWidth<760) S=Math.max(S,h/IH*.95); minS=Math.min(w/IW,h/IH)*.9; TX=(w-IW*S)/2; TY=(h-IH*S)/2; clamp(); apply(anim); }
+function fit(anim){ const w=stage.clientWidth,h=stage.clientHeight; S=Math.min(w/IW,h/IH); minS=Math.min(w/IW,h/IH)*.9; TX=(w-IW*S)/2; TY=(h-IH*S)/2; clamp(); apply(anim); }
 function zoomAt(f,cx,cy,anim){ const ns=Math.min(2.2,Math.max(minS,S*f)); TX=cx-(cx-TX)*ns/S; TY=cy-(cy-TY)*ns/S; S=ns; clamp(); apply(anim); }
 function focus(px,py,anim){ const w=stage.clientWidth,h=stage.clientHeight; const card=$('#card'); const mob=innerWidth<760;
-  const ts=Math.max(S,Math.min(w/IW,h/IH)*1.7); S=Math.min(ts,1.4);
+  const ts=Math.max(S,Math.min(w/IW,h/IH)*2.2); S=Math.min(ts,IW>3000?1:1.4);
   const ox = mob? w/2 : Math.min(w*.62, w/2+ (card.offsetWidth/2)); const oy = mob? h*.24 : h*.45;
   TX=ox-px/100*IW*S; TY=oy-py/100*IH*S; clamp(); apply(anim); }
 let pts=new Map(), last=null, moved=0;
-stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; stage.classList.add('drag'); stopTour();});
+stage.addEventListener('pointerdown',e=>{ pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; stage.classList.add('drag'); stopTour();});
 stage.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId))return; const p=pts.get(e.pointerId); const nx=e.clientX, ny=e.clientY;
   if(pts.size===1){ TX+=nx-p[0]; TY+=ny-p[1]; moved+=Math.abs(nx-p[0])+Math.abs(ny-p[1]); clamp(); apply(false); }
   else if(pts.size===2){ const [a,b]=[...pts.values()]; const d0=Math.hypot(a[0]-b[0],a[1]-b[1]); pts.set(e.pointerId,[nx,ny]); const [c,d]=[...pts.values()]; const d1=Math.hypot(c[0]-d[0],c[1]-d[1]); const r=stage.getBoundingClientRect(); zoomAt(d1/d0,(c[0]+d[0])/2-r.left,(c[1]+d[1])/2-r.top,false); moved+=10; return; }
   pts.set(e.pointerId,[nx,ny]); });
-const up=e=>{pts.delete(e.pointerId); if(!pts.size) stage.classList.remove('drag');};
+const up=e=>{ const was=pts.has(e.pointerId); pts.delete(e.pointerId); if(!pts.size) stage.classList.remove('drag');
+  if(was && moved<8 && e.type==='pointerup'){ const el=document.elementFromPoint(e.clientX,e.clientY); const pin=el&&el.closest&&el.closest('.pin'); if(pin){ stopTour(); sel(+pin.dataset.i); } } };
+addEventListener('pointerup',e=>{ if(pts.has(e.pointerId)) up(e); });
 stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault(); const r=stage.getBoundingClientRect(); zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top,false);},{passive:false});
 $('#zin').onclick=()=>zoomAt(1.3,stage.clientWidth/2,stage.clientHeight/2,true);
 $('#zout').onclick=()=>zoomAt(1/1.3,stage.clientWidth/2,stage.clientHeight/2,true);
 $('#zfit').onclick=()=>{fit(true)};
-addEventListener('resize',()=>{ if(cur>=0) focus(...ROOMS[cur][view==='top'?'top':'axo'],false); else fit(false); });
+addEventListener('resize',()=>{ const q=cur>=0&&ROOMS[cur][view==='top'?'top':'axo']; if(q) focus(...q,false); else fit(false); });
 
 /* --- Render pins / bar --- */
-function renderPins(){ $('#plan').src=`img/${view==='top'?'top':'axo'}.webp`;
-  $('#pins').innerHTML=ROOMS.map((r,i)=>{const p=r[view==='top'?'top':'axo'];return `<button class="pin${i===cur?' on':''}" data-i="${i}" style="left:${p[0]/100*IW}px;top:${p[1]/100*IH}px"><i class="num">${pad(i+1)}</i><span>${r.n}</span></button>`}).join('');
-  $('#pins').querySelectorAll('.pin').forEach(b=>b.addEventListener('click',e=>{ if(moved>8) return; stopTour(); sel(+b.dataset.i);})); }
+function renderPins(){ const k=view==='top'?'top':'axo'; [IW,IH]=DIM[k]; world.style.setProperty('--iw',IW+'px'); world.style.setProperty('--ih',IH+'px'); $('#plan').src=`img/${k}.webp`;
+  $('#pins').innerHTML=ROOMS.map((r,i)=>{const p=r[view==='top'?'top':'axo']; if(!p) return '';return `<button class="pin${i===cur?' on':''}" data-i="${i}" style="left:${p[0]/100*IW}px;top:${p[1]/100*IH}px"><i class="num">${pad(i+1)}</i><span>${r.n}</span></button>`}).join('');
+  $('#pins').querySelectorAll('.pin').forEach(b=>b.addEventListener('keydown',e=>{ if(e.key==='Enter'){stopTour(); sel(+b.dataset.i);} })); }
 $('#bar').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}"><b class="num">${pad(i+1)}</b>${r.n}</button>`).join('');
 $('#bar').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour(); if(view==='gal') setView('axo'); sel(+b.dataset.i);});
 
@@ -262,7 +264,7 @@ function sel(i,keepPic){ cur=i; if(!keepPic) pic=0; const r=ROOMS[i];
   $('#bar').querySelector(`[data-i="${i}"]`).scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   $('#cnum').textContent=pad(i+1); $('#cname').textContent=r.n; $('#csub').textContent=`${r.img.length} ${r.img.length>1?'vistas':'vista'} · tocá la imagen para verla en grande`;
   $('#card').classList.remove('off'); showPic(); $('#hint').style.opacity=0;
-  if(view!=='gal') focus(...r[view==='top'?'top':'axo'],true);
+  if(view!=='gal'){ const q=r[view==='top'?'top':'axo']; if(q) focus(...q,true); else setView('axo'); }
   try{history.replaceState(null,'','#'+r.id)}catch(e){} }
 function showPic(){ const r=ROOMS[cur]; const n=r.img.length; const im=$('#cpic'); im.style.opacity=.2;
   const src=`img/r${pad(r.img[pic])}.webp`; const pre=new Image(); pre.onload=()=>{im.src=src; im.alt=`${r.n} — vista ${pic+1}`; im.style.opacity=1}; pre.src=src;
@@ -277,7 +279,7 @@ $('#cimg').onclick=()=>openLB(cur,pic);
 function setView(v){ view=v; $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const g=v==='gal'; $('#gal').classList.toggle('on',g); stage.style.display=$('.zoom').style.display=g?'none':''; $('#hint').style.display=g?'none':'';
   if(g){ $('#card').classList.add('off'); buildGal(); return; }
-  renderPins(); if(cur>=0){ $('#card').classList.remove('off'); focus(...ROOMS[cur][v==='top'?'top':'axo'],false);} else fit(false); }
+  renderPins(); const q=cur>=0&&ROOMS[cur][v==='top'?'top':'axo']; if(q){ $('#card').classList.remove('off'); focus(...q,false);} else { if(cur>=0) $('#card').classList.add('off'); fit(false);} }
 $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour();setView(b.dataset.v)});
 function buildGal(){ if($('#gal').dataset.ok) return; $('#gal').dataset.ok=1;
   $('#gal').innerHTML=ROOMS.map((r,i)=>`<h4><em class="num">${pad(i+1)}</em>${r.n}</h4><div class="grid">${r.img.map((n,j)=>`<button data-i="${i}" data-j="${j}"><img loading="lazy" src="img/t${pad(n)}.webp" alt="${r.n}"></button>`).join('')}</div>`).join('');
