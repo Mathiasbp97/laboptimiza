@@ -137,8 +137,11 @@ main{flex:1;position:relative;overflow:hidden}
 #gen.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#gen:hover{border-color:rgba(255,255,255,.3)}
 #look{position:absolute;left:clamp(8px,2.4vw,24px);top:clamp(8px,1.6vw,14px);z-index:5;display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #look button{padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--mut);transition:background .15s,color .15s}#look button.on{background:var(--tx);color:#111}
-@media (max-width:760px){#gen{top:52px}}
+@media (max-width:760px){#gen{top:52px}.hint{top:auto!important;bottom:14px!important}}
 @media (max-height:500px) and (orientation:landscape){#look{left:auto;right:68px;top:60px}}
+#world.far .pin.mn:not(.on){opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.6)}
+.pin{transition:opacity .2s}
+.pin i{border-width:calc(var(--ps,40px)*.06);font-size:calc(var(--ps,40px)*.44)}.pin span{font-size:calc(var(--ps,40px)*.5);padding:calc(var(--ps)*.22) calc(var(--ps)*.45)}
 @media print{#look,#gen,#pv,#intro,#bar,.zoom,.hint,#card{display:none!important}html,body{overflow:visible}}
 </style>
 </head>
@@ -226,6 +229,7 @@ const CONFIG = {
   tourMs:     4200
 };
 const ROOMS = [{"id": "acceso", "n": "Acceso", "img": [1, 2, 3], "top": [83.06, 27.98], "axo": [57.32, 17.93]}, {"id": "estar", "n": "Estar", "img": [6, 7, 8], "top": [72.0, 22.89], "axo": [49.57, 17.95], "pano": "pano/social.jpg", "panoLon": 61}, {"id": "comedor", "n": "Comedor", "img": [5], "top": [72.28, 29.26], "axo": [52.14, 22.82], "pano": "pano/social.jpg", "panoLon": 180}, {"id": "cocina", "n": "Cocina", "img": [4, 9, 10, 11, 12, 13], "top": [72.28, 34.09], "axo": [53.97, 26.6], "pano": "pano/social.jpg", "panoLon": 180}, {"id": "galeria", "n": "Galería", "img": [14, 15], "top": [61.18, 36.88], "axo": [49.19, 32.79], "pano": "pano/galeria.jpg"}, {"id": "pasillo", "n": "Pasillo", "img": [16], "top": [35.41, 14.42], "axo": [27.12, 24.54]}, {"id": "dormp", "n": "Dormitorio principal", "img": [17, 18, 19, 20, 21], "top": [52.35, 19.51], "axo": [37.96, 22.4], "pano": "pano/dormp.jpg"}, {"id": "banop", "n": "Baño principal", "img": [24, 25], "top": [58.35, 20.64], "axo": [41.54, 21.11]}, {"id": "dorm1", "n": "Dormitorio 1", "img": [22], "top": [41.76, 19.22], "axo": [32.28, 26.0]}, {"id": "bano2", "n": "Baño secundario", "img": [26, 27], "top": [48.12, 18.09], "axo": [35.19, 22.82]}, {"id": "dorm2", "n": "Dormitorio 2", "img": [23], "top": [31.53, 19.79], "axo": [27.11, 30.13]}, {"id": "banos", "n": "Baño social", "img": [28], "top": [68.85, 39.84], "axo": [54.34, 32.33]}, {"id": "lavadero", "n": "Lavadero", "img": [31], "top": [68.59, 37.29], "axo": [53.24, 30.44]}, {"id": "dserv", "n": "Dormitorio de servicio", "img": [29, 30], "top": [72.82, 45.76], "axo": [58.68, 35.52]}, {"id": "piscina", "n": "Piscina y jardín", "img": [39, 40, 41, 42], "top": [40.71, 41.81], "axo": [40.3, 44.03], "pano": "pano/piscina.jpg"}, {"id": "quincho", "n": "Quincho", "img": [32, 33, 34], "top": [22.0, 45.76], "axo": [31.96, 53.87], "pano": "pano/quincho.jpg"}, {"id": "banoq", "n": "Baño quincho", "img": [35], "top": [9.29, 42.94], "axo": [24.21, 56.25]}, {"id": "dormq", "n": "Dormitorio quincho", "img": [36], "top": [9.29, 46.61], "axo": [25.6, 59.12]}, {"id": "sauna", "n": "Sauna", "img": [37], "top": [9.46, 40.25], "axo": [23.27, 54.09]}, {"id": "deposito", "n": "Depósito", "img": [38], "top": [10.71, 37.29], "axo": [22.81, 51.33]}, {"id": "canchas", "n": "Canchas y jardín", "img": [43, 44, 45, 46], "top": [64.82, 78.42], "axo": [66.87, 63.94]}];
+const MINOR = ['comedor','cocina','pasillo','banop','bano2','banos','lavadero','banoq','sauna','deposito']; // se muestran al acercar
 const $=s=>document.querySelector(s);
 document.documentElement.style.setProperty('--ac',CONFIG.colorAcento);
 document.title=`${CONFIG.producto} · ${CONFIG.ubicacion.split(' · ')[0]} — Recorrido interactivo`;
@@ -240,7 +244,8 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 /* --- Pan & zoom --- */
 const stage=$('#stage'), world=$('#world'); const DIM={axo:[3600,2250],top:[2400,3000]}; let IW=3600, IH=2250;
 let S=1,TX=0,TY=0, minS=.2;
-function apply(anim){ world.style.transition=anim?'transform .6s cubic-bezier(.2,.7,.2,1)':'none'; world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`; world.style.setProperty('--ps',(34/Math.max(S,.18)*(innerWidth<760?.8:1))+'px'); }
+function apply(anim){ world.style.transition=anim?'transform .6s cubic-bezier(.2,.7,.2,1)':'none'; world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`; const fs=Math.min(stage.clientWidth/IW,stage.clientHeight/IH), zr=S/fs, mob=innerWidth<760; const base=zr<1.6?(mob?17:21):(mob?21:26);
+  world.style.setProperty('--ps',(base/Math.max(S,.05))+'px'); world.classList.toggle('far',zr<1.6); }
 function clamp(){ const w=stage.clientWidth,h=stage.clientHeight, sw=IW*S, sh=IH*S; const on=!$('#card').classList.contains('off');
   const sx=on&&innerWidth>=760?w*.35:0, sy=on?(innerWidth<760?h*.55:h*.2):0;
   TX = sw<=w-sx ? (w-sw)/2 : Math.min(sx,Math.max(w-sw,TX)); TY = sh<=h-sy ? (h-sh)/2 : Math.min(h*.08,Math.max(h-sh-sy,TY)); }
@@ -268,7 +273,7 @@ addEventListener('resize',()=>{ const q=cur>=0&&ROOMS[cur][view==='top'?'top':'a
 
 /* --- Render pins / bar --- */
 function renderPins(){ const k=view==='top'?'top':'axo'; [IW,IH]=DIM[k]; world.style.setProperty('--iw',IW+'px'); world.style.setProperty('--ih',IH+'px'); $('#plan').src=`img/${k}${look==='real'?'_real':''}.webp`;
-  $('#pins').innerHTML=ROOMS.map((r,i)=>{const p=r[view==='top'?'top':'axo']; if(!p) return '';return `<button class="pin${i===cur?' on':''}" data-i="${i}" style="left:${p[0]/100*IW}px;top:${p[1]/100*IH}px"><i class="num">${pad(i+1)}</i><span>${r.n}</span></button>`}).join('');
+  $('#pins').innerHTML=ROOMS.map((r,i)=>{const p=r[view==='top'?'top':'axo']; if(!p) return '';return `<button class="pin${MINOR.includes(r.id)?' mn':''}${i===cur?' on':''}" data-i="${i}" style="left:${p[0]/100*IW}px;top:${p[1]/100*IH}px"><i class="num">${pad(i+1)}</i><span>${r.n}</span></button>`}).join('');
   $('#pins').querySelectorAll('.pin').forEach(b=>b.addEventListener('keydown',e=>{ if(e.key==='Enter'){stopTour(); sel(+b.dataset.i);} })); }
 $('#bar').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}"><b class="num">${pad(i+1)}</b>${r.n}</button>`).join('');
 $('#bar').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour(); if(view==='gal') setView('axo'); sel(+b.dataset.i);});
