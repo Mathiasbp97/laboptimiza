@@ -142,7 +142,21 @@ main{flex:1;position:relative;overflow:hidden}
 #world.far .pin.mn:not(.on){opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.6)}
 .pin{transition:opacity .2s}
 .pin i{border-width:calc(var(--ps,40px)*.06);font-size:calc(var(--ps,40px)*.44)}.pin span{font-size:calc(var(--ps,40px)*.5);padding:calc(var(--ps)*.22) calc(var(--ps)*.45)}
-@media print{#look,#gen,#pv,#intro,#bar,.zoom,.hint,#card{display:none!important}html,body{overflow:visible}}
+#obra{position:absolute;inset:0;overflow-y:auto;padding:22px clamp(14px,3vw,28px) 40px;display:none}#obra.on{display:block}
+.ob-w{max-width:1100px;margin:0 auto}.ob-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.ob-h small{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ac)}.ob-h h2{font:400 clamp(24px,3vw,34px)/1.1 'Marcellus',serif;margin-top:6px}.ob-h p{color:var(--mut);font-size:13.5px;margin-top:6px;max-width:560px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mut);transition:all .15s}.chips button.on{background:var(--tx);color:#111;border-color:var(--tx)}.chips button:hover{border-color:rgba(255,255,255,.3)}
+.ob-lb{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
+.ob-m{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;margin:14px auto 0;width:min(100%,calc((100vh - 420px)*16/9));min-width:min(100%,520px)}
+.ob-m img,.ob-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.ob-m .pj{opacity:0}.ob-m.proy .pj{opacity:1}.ob-m.proy .rl{opacity:0}
+.ob-tag{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:12.5px}
+.ob-tg{position:absolute;right:14px;top:14px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line)}
+.ob-tg button{padding:7px 12px;border-radius:999px;font-size:12.5px;color:var(--mut)}.ob-tg button.on{background:var(--tx);color:#111}
+.ob-n{margin-top:12px;color:var(--mut);font-size:13.5px}.ob-n b{color:var(--tx);font-weight:600}
+.ob-tl{display:flex;gap:0;margin:22px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ob-tl div{flex:1;padding:10px 12px;font-size:12px;color:var(--mut);border-right:1px solid var(--line)}.ob-tl div:last-child{border-right:0}.ob-tl div.ok{background:rgba(216,199,163,.12);color:var(--tx)}.ob-tl div.now{background:var(--ac);color:#111;font-weight:600}
+@media (max-width:760px){.ob-m{aspect-ratio:4/3}.ob-tl{flex-wrap:wrap}.ob-tl div{flex:1 1 33%;border-bottom:1px solid var(--line)}}
+@media print{#obra,#look,#gen,#pv,#intro,#bar,.zoom,.hint,#card{display:none!important}html,body{overflow:visible}}
 </style>
 </head>
 <body>
@@ -170,6 +184,7 @@ Showroom de vivienda unifamiliar en formato "house tour" (dollhouse 3D + planta 
       <button data-v="axo" class="on">Vista aérea</button>
       <button data-v="top">Desde arriba</button>
       <button data-v="gal">Galería</button>
+      <button data-v="obra">Obra</button>
     </nav>
     <button class="hbtn" id="tour" title="Recorrido automático"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="lbl">Recorrer</span></button>
   </header>
@@ -185,6 +200,7 @@ Showroom de vivienda unifamiliar en formato "house tour" (dollhouse 3D + planta 
         <div class="x"><button id="cback" title="Anterior">←</button><button id="cfwd" title="Siguiente">→</button></div></div>
     </article>
     <section id="gal"></section>
+    <section id="obra"></section>
   </main>
   <nav id="bar"></nav>
 </div>
@@ -227,6 +243,15 @@ const CONFIG = {
   tags:       ["Quincho con piscina","Sauna","Cancha de pádel","Galería","Dormitorio en suite"],
   hero:       "img/r02.webp",
   tourMs:     4200
+};
+
+/* Avance de obra: agregar un objeto por cada fecha de corte (la más nueva primero). tipo: foto | video. */
+const OBRA = {
+  etapas: ["Movimiento de suelo","Fundaciones","Mampostería","Techo","Instalaciones","Terminaciones","Entrega"],
+  cortes: [
+    { fecha:"2026-11-20", etapa:null, nota:"",
+      puntos:[ { id:"dron", n:"Vista aérea (dron)", tipo:"foto", src:"obra/2026-11-20/dron.webp", proyecto:"img/r39.webp" } ] }
+  ]
 };
 const ROOMS = [{"id": "acceso", "n": "Acceso", "img": [1, 2, 3], "top": [83.06, 27.98], "axo": [57.32, 17.93]}, {"id": "estar", "n": "Estar", "img": [6, 7, 8], "top": [72.0, 22.89], "axo": [49.57, 17.95], "pano": "pano/social.jpg", "panoLon": 61}, {"id": "comedor", "n": "Comedor", "img": [5], "top": [72.28, 29.26], "axo": [52.14, 22.82], "pano": "pano/social.jpg", "panoLon": 180}, {"id": "cocina", "n": "Cocina", "img": [4, 9, 10, 11, 12, 13], "top": [72.28, 34.09], "axo": [53.97, 26.6], "pano": "pano/social.jpg", "panoLon": 180}, {"id": "galeria", "n": "Galería", "img": [14, 15], "top": [61.18, 36.88], "axo": [49.19, 32.79], "pano": "pano/galeria.jpg"}, {"id": "pasillo", "n": "Pasillo", "img": [16], "top": [35.41, 14.42], "axo": [27.12, 24.54]}, {"id": "dormp", "n": "Dormitorio principal", "img": [17, 18, 19, 20, 21], "top": [52.35, 19.51], "axo": [37.96, 22.4], "pano": "pano/dormp.jpg"}, {"id": "banop", "n": "Baño principal", "img": [24, 25], "top": [58.35, 20.64], "axo": [41.54, 21.11]}, {"id": "dorm1", "n": "Dormitorio 1", "img": [22], "top": [41.76, 19.22], "axo": [32.28, 26.0]}, {"id": "bano2", "n": "Baño secundario", "img": [26, 27], "top": [48.12, 18.09], "axo": [35.19, 22.82]}, {"id": "dorm2", "n": "Dormitorio 2", "img": [23], "top": [31.53, 19.79], "axo": [27.11, 30.13]}, {"id": "banos", "n": "Baño social", "img": [28], "top": [68.85, 39.84], "axo": [54.34, 32.33]}, {"id": "lavadero", "n": "Lavadero", "img": [31], "top": [68.59, 37.29], "axo": [53.24, 30.44]}, {"id": "dserv", "n": "Dormitorio de servicio", "img": [29, 30], "top": [72.82, 45.76], "axo": [58.68, 35.52]}, {"id": "piscina", "n": "Piscina y jardín", "img": [39, 40, 41, 42], "top": [40.71, 41.81], "axo": [40.3, 44.03], "pano": "pano/piscina.jpg"}, {"id": "quincho", "n": "Quincho", "img": [32, 33, 34], "top": [22.0, 45.76], "axo": [31.96, 53.87], "pano": "pano/quincho.jpg"}, {"id": "banoq", "n": "Baño quincho", "img": [35], "top": [9.29, 42.94], "axo": [24.21, 56.25]}, {"id": "dormq", "n": "Dormitorio quincho", "img": [36], "top": [9.29, 46.61], "axo": [25.6, 59.12]}, {"id": "sauna", "n": "Sauna", "img": [37], "top": [9.46, 40.25], "axo": [23.27, 54.09]}, {"id": "deposito", "n": "Depósito", "img": [38], "top": [10.71, 37.29], "axo": [22.81, 51.33]}, {"id": "canchas", "n": "Canchas y jardín", "img": [43, 44, 45, 46], "top": [64.82, 78.42], "axo": [66.87, 63.94]}];
 const MINOR = ['comedor','cocina','pasillo','banop','bano2','banos','lavadero','banoq','sauna','deposito']; // se muestran al acercar
@@ -330,13 +355,29 @@ $('#pvx').onclick=close360; addEventListener('keydown',e=>{if(e.key==='Escape'&&
 
 /* --- Views --- */
 function setView(v){ view=v; $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  const g=v==='gal'; $('#gal').classList.toggle('on',g); stage.style.display=$('.zoom').style.display=g?'none':''; $('#hint').style.display=g?'none':'';
-  $('#gen').classList.toggle('on',!g&&cur>=0); $('#look').style.display=g?'none':''; if(g){ $('#card').classList.add('off'); buildGal(); return; }
+  const g=v==='gal'||v==='obra'; $('#gal').classList.toggle('on',v==='gal'); $('#obra').classList.toggle('on',v==='obra'); stage.style.display=$('.zoom').style.display=g?'none':''; $('#hint').style.display=g?'none':'';
+  $('#gen').classList.toggle('on',!g&&cur>=0); $('#look').style.display=g?'none':''; if(g){ $('#card').classList.add('off'); v==='gal'?buildGal():buildObra(); return; }
   renderPins(); const q=cur>=0&&ROOMS[cur][v==='top'?'top':'axo']; if(q){ $('#card').classList.remove('off'); focus(...q,false);} else { if(cur>=0) $('#card').classList.add('off'); fit(false);} }
 $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour();setView(b.dataset.v)});
 function buildGal(){ if($('#gal').dataset.ok) return; $('#gal').dataset.ok=1;
   $('#gal').innerHTML=ROOMS.map((r,i)=>`<h4><em class="num">${pad(i+1)}</em>${r.n}</h4><div class="grid">${r.img.map((n,j)=>`<button data-i="${i}" data-j="${j}"><img loading="lazy" src="img/t${pad(n)}.webp" alt="${r.n}"></button>`).join('')}</div>`).join('');
   $('#gal').querySelectorAll('.grid button').forEach(b=>b.onclick=()=>openLB(+b.dataset.i,+b.dataset.j)); }
+
+
+/* --- Avance de obra --- */
+let oc=0, op=0, oproy=false;
+const fFecha=d=>new Date(d+'T12:00:00').toLocaleDateString(CONFIG.locale,{day:'numeric',month:'long',year:'numeric'});
+function buildObra(){ const C=OBRA.cortes[oc]; const P=C.puntos[Math.min(op,C.puntos.length-1)];
+  const media = P.tipo==='video' ? `<video class="rl" src="${P.src}" controls playsinline preload="metadata"></video>` : `<img class="rl" src="${P.src}" alt="${P.n} — ${fFecha(C.fecha)}">`;
+  $('#obra').innerHTML=`<div class="ob-w"><div class="ob-h"><div><small>Avance de obra</small><h2>Así va la casa</h2><p>Cada mes se suman fotos y videos desde los mismos puntos, para ver la obra avanzar y compararla con el proyecto.</p></div></div>
+  <div class="ob-lb">Fecha de corte</div><div class="chips" id="obF">${OBRA.cortes.map((c,i)=>`<button data-i="${i}" class="${i===oc?'on':''}">${fFecha(c.fecha)}</button>`).join('')}</div>
+  <div class="ob-lb">Punto</div><div class="chips" id="obP">${C.puntos.map((p,i)=>`<button data-i="${i}" class="${i===op?'on':''}">${p.n}</button>`).join('')}</div>
+  <div class="ob-m${oproy?' proy':''}" id="obM">${media}${P.proyecto?`<img class="pj" src="${P.proyecto}" alt="Proyecto">`:''}<span class="ob-tag">${oproy?'Proyecto terminado':'Obra · '+fFecha(C.fecha)}</span>${P.proyecto?`<div class="ob-tg"><button data-p="0" class="${oproy?'':'on'}">Obra real</button><button data-p="1" class="${oproy?'on':''}">Proyecto</button></div>`:''}</div>
+  ${C.etapa!=null||C.nota?`<p class="ob-n">${C.etapa!=null?`<b>Etapa: ${OBRA.etapas[C.etapa]}.</b> `:''}${C.nota||''}</p>`:''}
+  ${C.etapa!=null?`<div class="ob-tl">${OBRA.etapas.map((e,i)=>`<div class="${i<C.etapa?'ok':i===C.etapa?'now':''}">${e}</div>`).join('')}</div>`:''}</div>`;
+  $('#obF').querySelectorAll('button').forEach(b=>b.onclick=()=>{oc=+b.dataset.i;op=0;buildObra()});
+  $('#obP').querySelectorAll('button').forEach(b=>b.onclick=()=>{op=+b.dataset.i;buildObra()});
+  $('#obM').querySelectorAll('.ob-tg button').forEach(b=>b.onclick=()=>{oproy=b.dataset.p==='1';buildObra()}); }
 
 /* --- Lightbox (recorre todas las imágenes en orden) --- */
 const FLAT=ROOMS.flatMap((r,i)=>r.img.map((n,j)=>({i,j,n})));
