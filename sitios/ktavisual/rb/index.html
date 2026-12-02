@@ -428,7 +428,7 @@ async function mapIntro(){ const U=CONFIG.mapa; if(!U||location.hash.length>1) r
     await Promise.race([loadJS('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'), new Promise((_,ko)=>setTimeout(ko,7000))]);
     const xs=BORDE_CIUDAD.map(p=>p[0]), ys=BORDE_CIUDAD.map(p=>p[1]);
     const map=new maplibregl.Map({container:'mapc',interactive:false,attributionControl:false,fadeDuration:0,
-      style:{version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
+      style:{version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:17},
         b:{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[BORDE_CIUDAD]}}}},
         layers:[{id:'sat',type:'raster',source:'sat'},{id:'bf',type:'fill',source:'b',paint:{'fill-color':CONFIG.colorAcento,'fill-opacity':.07}},
           {id:'bg',type:'line',source:'b',paint:{'line-color':CONFIG.colorAcento,'line-width':9,'line-opacity':.25,'line-blur':4}},
@@ -437,7 +437,7 @@ async function mapIntro(){ const U=CONFIG.mapa; if(!U||location.hash.length>1) r
     const el=document.createElement('div'); el.className='lotpin'; el.innerHTML=`<span class="lottag">${CONFIG.producto}</span>`;
     map.on('load',()=>{ new maplibregl.Marker({element:el}).setLngLat([U.lon,U.lat]).addTo(map);
       setTimeout(()=>{ if(done) return; $('#mlbl').style.opacity=0;
-        map.flyTo({center:[U.lon,U.lat],zoom:18.2,pitch:48,bearing:-25,duration:10000,curve:1.1,essential:true});
+        map.flyTo({center:[U.lon,U.lat],zoom:17.4,pitch:45,bearing:-25,duration:10000,curve:1.1,essential:true});
         map.once('moveend',()=>setTimeout(()=>{ clearTimeout(guard); fin(); },900)); },2600); });
     map.on('error',()=>{});
   }catch(e){ clearTimeout(guard); fin(); }
