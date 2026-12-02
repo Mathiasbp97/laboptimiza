@@ -156,7 +156,18 @@ main{flex:1;position:relative;overflow:hidden}
 .ob-n{margin-top:12px;color:var(--mut);font-size:13.5px}.ob-n b{color:var(--tx);font-weight:600}
 .ob-tl{display:flex;gap:0;margin:22px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ob-tl div{flex:1;padding:10px 12px;font-size:12px;color:var(--mut);border-right:1px solid var(--line)}.ob-tl div:last-child{border-right:0}.ob-tl div.ok{background:rgba(216,199,163,.12);color:var(--tx)}.ob-tl div.now{background:var(--ac);color:#111;font-weight:600}
 @media (max-width:760px){.ob-m{aspect-ratio:4/3}.ob-tl{flex-wrap:wrap}.ob-tl div{flex:1 1 33%;border-bottom:1px solid var(--line)}}
-@media print{#obra,#look,#gen,#pv,#intro,#bar,.zoom,.hint,#card{display:none!important}html,body{overflow:visible}}
+#look{align-items:center}#look .sep{width:1px;height:18px;background:var(--line);margin:0 3px}#tod{display:flex;gap:3px}
+#plan{transition:opacity .35s}
+#mapi{position:fixed;inset:0;z-index:45;background:#0F1115;transition:opacity 1.2s ease}#mapi.out{opacity:0;pointer-events:none}#mapi #mapc{position:absolute;inset:0}
+#mapi .lbl{position:absolute;left:50%;top:clamp(70px,12vh,120px);transform:translateX(-50%);z-index:2;text-align:center;pointer-events:none;transition:opacity .8s}
+#mapi .lbl small{display:block;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--ac);margin-bottom:6px}#mapi .lbl b{font:400 clamp(28px,4.6vw,48px)/1 'Marcellus',serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#mapi .skip{position:absolute;right:16px;bottom:16px;z-index:2;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(15,17,21,.6);backdrop-filter:blur(10px);color:#fff;font-size:13px;cursor:pointer}
+#mapi .att{position:absolute;left:10px;bottom:8px;z-index:2;font-size:10px;color:rgba(255,255,255,.6)}
+.lotpin{width:18px;height:18px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(216,199,163,.35)}.lotpin:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--ac);animation:pulse 1.8s infinite}
+.lottag{position:absolute;left:26px;top:-6px;white-space:nowrap;background:rgba(15,17,21,.85);color:#fff;padding:6px 11px;border-radius:999px;font:600 13px/1 inherit}
+#fx{position:fixed;inset:0;z-index:55;background:#0F1115;opacity:0;pointer-events:none;transition:opacity .7s ease}#fx.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#mapi{transition:none}}
+@media print{#mapi,#obra,#look,#gen,#pv,#intro,#bar,.zoom,.hint,#card{display:none!important}html,body{overflow:visible}}
 </style>
 </head>
 <body>
@@ -191,7 +202,7 @@ Showroom de vivienda unifamiliar en formato "house tour" (dollhouse 3D + planta 
   <main>
     <div id="stage"><div id="world"><img id="plan" alt="Planta de la vivienda"><div id="pins"></div></div></div>
     <div class="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver todo" style="font-size:13px">⤢</button></div>
-    <div id="look"><button data-l="model">Modelo</button><button data-l="real" class="on">Realista</button></div>
+    <div id="look"><button data-l="model">Modelo</button><button data-l="real" class="on">Realista</button><span class="sep"></span><span id="tod"><button data-t="day" class="on" title="Día">☀ Día</button><button data-t="night" title="Noche">☾ Noche</button></span></div>
     <button id="gen">⤢ Ver toda la casa</button>
     <div class="hint" id="hint">Tocá un número para entrar al ambiente</div>
     <article id="card" class="off">
@@ -207,6 +218,7 @@ Showroom de vivienda unifamiliar en formato "house tour" (dollhouse 3D + planta 
 
 <div id="lb"><div class="t" id="lbt"></div><img id="lbi" alt=""><button class="c" id="lbc">✕</button><button class="a p" id="lbp">‹</button><button class="a n" id="lbn">›</button></div>
 <div id="toast"></div>
+<div id="fx"></div>
 <div id="pv"><div id="pvc"></div><div class="ld" id="pvld">Cargando 360°…</div><div class="t" id="pvt"></div><button class="c" id="pvx" aria-label="Cerrar">✕</button></div>
 
 <!-- Sello KTA Visual: marca de agua del proveedor del showroom. Posición por variables CSS (--kta-t/--kta-r/--kta-b/--kta-l y versión móvil --kta-mt/--kta-mr/--kta-mb/--kta-ml). -->
@@ -242,8 +254,10 @@ const CONFIG = {
   intro:      "Recorré la casa como si estuvieras adentro. Tocá cada ambiente en la planta 3D y mirá cómo queda terminado.",
   tags:       ["Quincho con piscina","Sauna","Cancha de pádel","Galería","Dormitorio en suite"],
   hero:       "img/r02.webp",
-  tourMs:     4200
+  tourMs:     4200,
+  mapa:       { lat:-25.303368, lon:-57.29493, ciudad:"San Bernardino", depto:"Cordillera" }
 };
+const BORDE_CIUDAD = [[-57.28678,-25.24594],[-57.30717,-25.22324],[-57.30727,-25.21918],[-57.30701,-25.21489],[-57.31337,-25.20869],[-57.31568,-25.20622],[-57.31718,-25.20411],[-57.32257,-25.2017],[-57.32323,-25.20115],[-57.32505,-25.20121],[-57.34263,-25.20426],[-57.35307,-25.20797],[-57.35446,-25.20643],[-57.35603,-25.20587],[-57.35894,-25.20362],[-57.35983,-25.20222],[-57.36347,-25.20101],[-57.37397,-25.20685],[-57.37355,-25.20727],[-57.37371,-25.20866],[-57.37203,-25.2088],[-57.37172,-25.20835],[-57.3712,-25.20826],[-57.37105,-25.20923],[-57.36975,-25.21062],[-57.36913,-25.21096],[-57.36863,-25.21177],[-57.36824,-25.21176],[-57.36796,-25.21117],[-57.36742,-25.21093],[-57.36586,-25.21142],[-57.36558,-25.2125],[-57.36604,-25.21287],[-57.36631,-25.21356],[-57.36502,-25.21541],[-57.36422,-25.21519],[-57.36383,-25.21535],[-57.36274,-25.21697],[-57.36231,-25.21717],[-57.36153,-25.21709],[-57.3605,-25.21795],[-57.35984,-25.21807],[-57.35964,-25.21757],[-57.35849,-25.21792],[-57.3581,-25.21833],[-57.35711,-25.2187],[-57.35656,-25.2196],[-57.35601,-25.21956],[-57.35508,-25.21994],[-57.35476,-25.22179],[-57.35441,-25.22216],[-57.35243,-25.22228],[-57.35122,-25.22355],[-57.35148,-25.22421],[-57.35087,-25.22475],[-57.35105,-25.22517],[-57.35044,-25.2256],[-57.34981,-25.22659],[-57.34982,-25.22751],[-57.34906,-25.22807],[-57.34867,-25.22786],[-57.34818,-25.22796],[-57.34805,-25.22885],[-57.34727,-25.22955],[-57.34717,-25.23037],[-57.34608,-25.23176],[-57.34596,-25.2323],[-57.34418,-25.23246],[-57.3424,-25.23206],[-57.3405,-25.23228],[-57.33965,-25.23201],[-57.33749,-25.23215],[-57.33742,-25.23381],[-57.33626,-25.23491],[-57.33632,-25.23521],[-57.33558,-25.23628],[-57.33422,-25.23675],[-57.334,-25.23721],[-57.33346,-25.23736],[-57.33334,-25.23855],[-57.33295,-25.23928],[-57.33331,-25.23978],[-57.33325,-25.24054],[-57.33371,-25.24099],[-57.33343,-25.24157],[-57.33353,-25.2422],[-57.33329,-25.24268],[-57.33266,-25.24276],[-57.33221,-25.24327],[-57.33175,-25.24431],[-57.33203,-25.24471],[-57.33183,-25.24542],[-57.33127,-25.24594],[-57.33014,-25.24613],[-57.32904,-25.24676],[-57.32856,-25.2474],[-57.32807,-25.24732],[-57.32742,-25.24791],[-57.32745,-25.24825],[-57.32792,-25.24828],[-57.32854,-25.24872],[-57.33379,-25.26219],[-57.33452,-25.26571],[-57.34187,-25.27604],[-57.34333,-25.2834],[-57.3433,-25.29401],[-57.33972,-25.30376],[-57.32932,-25.31773],[-57.32069,-25.32473],[-57.3111,-25.3333],[-57.29626,-25.35349],[-57.29033,-25.35743],[-57.28457,-25.35833],[-57.2835,-25.35806],[-57.283,-25.35874],[-57.27962,-25.35852],[-57.27896,-25.35923],[-57.27809,-25.35968],[-57.27326,-25.36081],[-57.27277,-25.36125],[-57.2715,-25.36156],[-57.27007,-25.36313],[-57.26899,-25.36368],[-57.26782,-25.36291],[-57.2668,-25.36254],[-57.26632,-25.36263],[-57.26583,-25.36183],[-57.26521,-25.36138],[-57.26455,-25.36169],[-57.26376,-25.36156],[-57.26265,-25.36184],[-57.26198,-25.36242],[-57.26135,-25.36257],[-57.25962,-25.36211],[-57.25912,-25.3614],[-57.25785,-25.36091],[-57.25639,-25.36085],[-57.25544,-25.36135],[-57.25547,-25.36082],[-57.25497,-25.36052],[-57.25343,-25.36],[-57.25174,-25.35997],[-57.2512,-25.35977],[-57.25084,-25.35919],[-57.24913,-25.36001],[-57.24871,-25.36128],[-57.24717,-25.36224],[-57.2452,-25.36255],[-57.24247,-25.36421],[-57.24078,-25.36447],[-57.23989,-25.36527],[-57.23731,-25.36546],[-57.23373,-25.36686],[-57.23322,-25.3668],[-57.23206,-25.36607],[-57.22973,-25.36594],[-57.22835,-25.36562],[-57.22682,-25.36463],[-57.22602,-25.36357],[-57.22398,-25.36364],[-57.22129,-25.36272],[-57.21809,-25.3622],[-57.21619,-25.36114],[-57.21334,-25.36105],[-57.21349,-25.36037],[-57.21487,-25.35948],[-57.21552,-25.35844],[-57.21539,-25.357],[-57.21277,-25.35586],[-57.2124,-25.35125],[-57.21226,-25.34526],[-57.22193,-25.33736],[-57.22527,-25.33632],[-57.22283,-25.33391],[-57.21944,-25.32993],[-57.22009,-25.32948],[-57.22067,-25.328],[-57.22256,-25.32783],[-57.22378,-25.32699],[-57.22522,-25.32661],[-57.22727,-25.32313],[-57.23153,-25.32328],[-57.23307,-25.3236],[-57.23397,-25.32317],[-57.23509,-25.322],[-57.23757,-25.32075],[-57.24414,-25.31832],[-57.24736,-25.31748],[-57.24772,-25.31507],[-57.2493,-25.31136],[-57.26039,-25.2988],[-57.26599,-25.30281],[-57.27063,-25.2978],[-57.26903,-25.29652],[-57.26876,-25.29141],[-57.26836,-25.29024],[-57.26368,-25.28655],[-57.2619,-25.2838],[-57.26194,-25.28198],[-57.26035,-25.27402],[-57.26659,-25.27856],[-57.26834,-25.27735],[-57.2701,-25.27669],[-57.27245,-25.2751],[-57.27458,-25.27228],[-57.27768,-25.26671],[-57.28009,-25.26325],[-57.2846,-25.25934],[-57.28582,-25.25754],[-57.28663,-25.25519],[-57.28661,-25.253],[-57.28591,-25.25046],[-57.28678,-25.24594]]; // límite del distrito (geoBoundaries, ADM2)
 
 /* Avance de obra: agregar un objeto por cada fecha de corte (la más nueva primero). tipo: foto | video. */
 const OBRA = {
@@ -269,7 +283,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 /* --- Pan & zoom --- */
 const stage=$('#stage'), world=$('#world'); const DIM={axo:[3600,2250],top:[2400,3000]}; let IW=3600, IH=2250;
 let S=1,TX=0,TY=0, minS=.2;
-function apply(anim){ world.style.transition=anim?'transform .6s cubic-bezier(.2,.7,.2,1)':'none'; world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`; const fs=Math.min(stage.clientWidth/IW,stage.clientHeight/IH), zr=S/fs, mob=innerWidth<760; const base=zr<1.6?(mob?17:21):(mob?21:26);
+function apply(anim){ world.style.transition=anim?`transform ${typeof anim==='number'?anim:600}ms cubic-bezier(.45,0,.2,1)`:'none'; world.style.transform=`translate(${TX}px,${TY}px) scale(${S})`; const fs=Math.min(stage.clientWidth/IW,stage.clientHeight/IH), zr=S/fs, mob=innerWidth<760; const base=zr<1.6?(mob?17:21):(mob?21:26);
   world.style.setProperty('--ps',(base/Math.max(S,.05))+'px'); world.classList.toggle('far',zr<1.6); }
 function clamp(){ const w=stage.clientWidth,h=stage.clientHeight, sw=IW*S, sh=IH*S; const on=!$('#card').classList.contains('off');
   const sx=on&&innerWidth>=760?w*.35:0, sy=on?(innerWidth<760?h*.55:h*.2):0;
@@ -297,7 +311,7 @@ $('#zfit').onclick=()=>overview();
 addEventListener('resize',()=>{ const q=cur>=0&&ROOMS[cur][view==='top'?'top':'axo']; if(q) focus(...q,false); else fit(false); });
 
 /* --- Render pins / bar --- */
-function renderPins(){ const k=view==='top'?'top':'axo'; [IW,IH]=DIM[k]; world.style.setProperty('--iw',IW+'px'); world.style.setProperty('--ih',IH+'px'); $('#plan').src=`img/${k}${look==='real'?'_real':''}.webp`;
+function renderPins(){ const k=view==='top'?'top':'axo'; [IW,IH]=DIM[k]; world.style.setProperty('--iw',IW+'px'); world.style.setProperty('--ih',IH+'px'); $('#plan').src=`img/${k}${look==='real'?'_real'+(tod==='night'?'_night':''):''}.webp`; $('#tod').style.display=look==='real'?'':'none';
   $('#pins').innerHTML=ROOMS.map((r,i)=>{const p=r[view==='top'?'top':'axo']; if(!p) return '';return `<button class="pin${MINOR.includes(r.id)?' mn':''}${i===cur?' on':''}" data-i="${i}" style="left:${p[0]/100*IW}px;top:${p[1]/100*IH}px"><i class="num">${pad(i+1)}</i><span>${r.n}</span></button>`}).join('');
   $('#pins').querySelectorAll('.pin').forEach(b=>b.addEventListener('keydown',e=>{ if(e.key==='Enter'){stopTour(); sel(+b.dataset.i);} })); }
 $('#bar').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}"><b class="num">${pad(i+1)}</b>${r.n}</button>`).join('');
@@ -310,7 +324,7 @@ function sel(i,keepPic){ cur=i; if(!keepPic) pic=0; const r=ROOMS[i];
   $('#bar').querySelector(`[data-i="${i}"]`).scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   $('#cnum').textContent=pad(i+1); $('#cname').textContent=r.n; $('#csub').textContent=`${r.img.length} ${r.img.length>1?'vistas':'vista'} · tocá la imagen para verla en grande`;
   $('#card').classList.remove('off'); showPic(); $('#hint').style.opacity=0; if(view!=='gal') $('#gen').classList.add('on');
-  if(view!=='gal'){ const q=r[view==='top'?'top':'axo']; if(q) focus(...q,true); else setView('axo'); }
+  if(view!=='gal'&&view!=='obra'){ const q=r[view==='top'?'top':'axo']; if(q) focus(...q,1400); else setView('axo'); }
   try{history.replaceState(null,'','#'+r.id)}catch(e){} }
 function showPic(){ const r=ROOMS[cur]; const n=r.img.length; const im=$('#cpic'); im.style.opacity=.2;
   const src=`img/r${pad(r.img[pic])}.webp`; const pre=new Image(); pre.onload=()=>{im.src=src; im.alt=`${r.n} — vista ${pic+1}`; im.style.opacity=1}; pre.src=src;
@@ -324,9 +338,11 @@ function overview(){ stopTour(); cur=-1; $('#card').classList.add('off'); $('#ge
   $('#pins').querySelectorAll('.pin').forEach(p=>p.classList.remove('on')); $('#bar').querySelectorAll('button').forEach(p=>p.classList.remove('on'));
   try{history.replaceState(null,'',location.pathname)}catch(e){} if(view==='gal') return; fit(true); }
 
-let look='real';
-function setLook(l){ look=l; $('#look').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l)); if(view!=='gal'){ const keep=[S,TX,TY]; renderPins(); [S,TX,TY]=keep; apply(false);} }
-$('#look').querySelectorAll('button').forEach(b=>b.onclick=()=>setLook(b.dataset.l));
+let look='real', tod='day';
+function setTod(t){ tod=t; $('#tod').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); document.body.classList.toggle('night',t==='night'); if(view!=='gal'&&view!=='obra'){ const keep=[S,TX,TY]; renderPins(); [S,TX,TY]=keep; apply(false);} }
+
+function setLook(l){ look=l; $('#look').querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===l)); if(view!=='gal'){ const keep=[S,TX,TY]; renderPins(); [S,TX,TY]=keep; apply(false);} }
+$('#look').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLook(b.dataset.l)); $('#tod').querySelectorAll('button').forEach(b=>b.onclick=()=>setTod(b.dataset.t));
 $('#gen').onclick=overview; $('#cx').onclick=e=>{e.stopPropagation();overview()};
 addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#pv').classList.contains('on') && !$('#lb').classList.contains('on') && cur>=0) overview(); });
 
@@ -348,8 +364,12 @@ async function open360(r){ stopTour(); $('#pv').classList.add('on'); $('#pvld').
   PV.size(); PV.lon=r.panoLon||180; PV.lat=0; PV.auto=true;
   new PV.THREE.TextureLoader().load(r.pano,tx=>{ tx.colorSpace=PV.THREE.SRGBColorSpace; tx.anisotropy=8; if(PV.mat.map)PV.mat.map.dispose(); PV.mat.map=tx; PV.mat.needsUpdate=true; $('#pvld').style.display='none'; });
   if(!PV.on){PV.on=true;PV.loop()} }
-function close360(){ $('#pv').classList.remove('on'); if(PV)PV.on=false; }
-$('#b360').onclick=e=>{e.stopPropagation(); open360(ROOMS[cur])};
+function close360(){ $('#pv').classList.remove('on'); if(PV)PV.on=false; if(pre360){ [S,TX,TY]=pre360; pre360=null; apply(900);} }
+let pre360=null;
+function enter360(r){ const q=view!=='gal'&&view!=='obra'&&r[view==='top'?'top':'axo']; if(!q||matchMedia('(prefers-reduced-motion: reduce)').matches){ open360(r); return; }
+  pre360=[S,TX,TY]; const w=stage.clientWidth,h=stage.clientHeight; S=S*3.2; TX=w/2-q[0]/100*IW*S; TY=h/2-q[1]/100*IH*S; apply(1100);
+  setTimeout(()=>$('#fx').classList.add('on'),450); setTimeout(()=>{ open360(r); setTimeout(()=>$('#fx').classList.remove('on'),250); },1150); }
+$('#b360').onclick=e=>{e.stopPropagation(); enter360(ROOMS[cur])};
 $('#pvx').onclick=close360; addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv').classList.contains('on'))close360()});
 
 
@@ -398,7 +418,31 @@ $('#tour').onclick=()=>{ if(tourT){stopTour();return;} if(view==='gal') setView(
   tourT=setInterval(()=>{ const r=ROOMS[cur]; if(pic<r.img.length-1 && pic<1){pic++;showPic();} else sel((cur+1)%ROOMS.length); },CONFIG.tourMs); };
 
 /* --- Inicio --- */
-$('#enter').onclick=()=>{ $('#intro').classList.add('off'); fit(false); setTimeout(()=>{ const h=location.hash.slice(1); const k=ROOMS.findIndex(r=>r.id===h); if(k>=0) sel(k); },500); };
+function arrancar(){ fit(false); const h=location.hash.slice(1); const k=ROOMS.findIndex(r=>r.id===h); if(k>=0) setTimeout(()=>sel(k),400); }
+const loadJS=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
+async function mapIntro(){ const U=CONFIG.mapa; if(!U||location.hash.length>1) return false;
+  const ov=document.createElement('div'); ov.id='mapi'; ov.innerHTML=`<div id="mapc"></div><div class="lbl" id="mlbl"><small>${U.depto||''}</small><b>${U.ciudad||''}</b></div><button class="skip" id="mskip">Saltar ›</button><div class="att">Imagen satelital © Esri, Maxar · Límite: geoBoundaries</div>`; document.body.appendChild(ov);
+  let done=false; const fin=()=>{ if(done) return; done=true; ov.classList.add('out'); arrancar(); setTimeout(()=>ov.remove(),1300); };
+  $('#mskip').onclick=fin; const guard=setTimeout(fin,22000);
+  try{ const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
+    await Promise.race([loadJS('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'), new Promise((_,ko)=>setTimeout(ko,7000))]);
+    const xs=BORDE_CIUDAD.map(p=>p[0]), ys=BORDE_CIUDAD.map(p=>p[1]);
+    const map=new maplibregl.Map({container:'mapc',interactive:false,attributionControl:false,fadeDuration:0,
+      style:{version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
+        b:{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[BORDE_CIUDAD]}}}},
+        layers:[{id:'sat',type:'raster',source:'sat'},{id:'bf',type:'fill',source:'b',paint:{'fill-color':CONFIG.colorAcento,'fill-opacity':.07}},
+          {id:'bg',type:'line',source:'b',paint:{'line-color':CONFIG.colorAcento,'line-width':9,'line-opacity':.25,'line-blur':4}},
+          {id:'bl',type:'line',source:'b',paint:{'line-color':CONFIG.colorAcento,'line-width':2.5,'line-dasharray':[2,1.2]}}]},
+      bounds:[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]], fitBoundsOptions:{padding:innerWidth<760?24:70}});
+    const el=document.createElement('div'); el.className='lotpin'; el.innerHTML=`<span class="lottag">${CONFIG.producto}</span>`;
+    map.on('load',()=>{ new maplibregl.Marker({element:el}).setLngLat([U.lon,U.lat]).addTo(map);
+      setTimeout(()=>{ if(done) return; $('#mlbl').style.opacity=0;
+        map.flyTo({center:[U.lon,U.lat],zoom:18.2,pitch:48,bearing:-25,duration:10000,curve:1.1,essential:true});
+        map.once('moveend',()=>setTimeout(()=>{ clearTimeout(guard); fin(); },900)); },2600); });
+    map.on('error',()=>{});
+  }catch(e){ clearTimeout(guard); fin(); }
+  return true; }
+$('#enter').onclick=async()=>{ $('#intro').classList.add('off'); if(matchMedia('(prefers-reduced-motion: reduce)').matches || !(await mapIntro())) arrancar(); };
 renderPins(); fit(false);
 if(location.hash){ $('#intro').classList.add('off'); const k=ROOMS.findIndex(r=>r.id===location.hash.slice(1)); if(k>=0) setTimeout(()=>sel(k),300); }
 [...new Set(ROOMS.slice(0,4).flatMap(r=>r.img))].forEach(n=>{const i=new Image();i.src=`img/r${pad(n)}.webp`});
