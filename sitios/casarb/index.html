@@ -147,8 +147,8 @@ main{flex:1;position:relative;overflow:hidden}
 .ob-h small{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ac)}.ob-h h2{font:400 clamp(24px,3vw,34px)/1.1 'Marcellus',serif;margin-top:6px}.ob-h p{color:var(--mut);font-size:13.5px;margin-top:6px;max-width:560px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mut);transition:all .15s}.chips button.on{background:var(--tx);color:#111;border-color:var(--tx)}.chips button:hover{border-color:rgba(255,255,255,.3)}
 .ob-lb{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
-.ob-m{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;margin:14px auto 0;width:min(100%,calc((100vh - 420px)*16/9));min-width:min(100%,520px)}
-.ob-m img,.ob-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.ob-m{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;margin:14px auto 0;width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,520px)}
+.ob-m img,.ob-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s ease}
 .ob-m .pj{opacity:0}.ob-m.proy .pj{opacity:1}.ob-m.proy .rl{opacity:0}
 .ob-tag{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:12.5px}
 .ob-tg{position:absolute;right:14px;top:14px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line)}
@@ -376,7 +376,7 @@ $('#pvx').onclick=close360; addEventListener('keydown',e=>{if(e.key==='Escape'&&
 /* --- Views --- */
 function setView(v){ view=v; $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const g=v==='gal'||v==='obra'; $('#gal').classList.toggle('on',v==='gal'); $('#obra').classList.toggle('on',v==='obra'); stage.style.display=$('.zoom').style.display=g?'none':''; $('#hint').style.display=g?'none':'';
-  $('#gen').classList.toggle('on',!g&&cur>=0); $('#look').style.display=g?'none':''; if(g){ $('#card').classList.add('off'); v==='gal'?buildGal():buildObra(); return; }
+  $('#bar').style.display=v==='obra'?'none':''; $('#gen').classList.toggle('on',!g&&cur>=0); $('#look').style.display=g?'none':''; if(g){ $('#card').classList.add('off'); v==='gal'?buildGal():buildObra(); return; }
   renderPins(); const q=cur>=0&&ROOMS[cur][v==='top'?'top':'axo']; if(q){ $('#card').classList.remove('off'); focus(...q,false);} else { if(cur>=0) $('#card').classList.add('off'); fit(false);} }
 $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour();setView(b.dataset.v)});
 function buildGal(){ if($('#gal').dataset.ok) return; $('#gal').dataset.ok=1;
@@ -397,7 +397,8 @@ function buildObra(){ const C=OBRA.cortes[oc]; const P=C.puntos[Math.min(op,C.pu
   ${C.etapa!=null?`<div class="ob-tl">${OBRA.etapas.map((e,i)=>`<div class="${i<C.etapa?'ok':i===C.etapa?'now':''}">${e}</div>`).join('')}</div>`:''}</div>`;
   $('#obF').querySelectorAll('button').forEach(b=>b.onclick=()=>{oc=+b.dataset.i;op=0;buildObra()});
   $('#obP').querySelectorAll('button').forEach(b=>b.onclick=()=>{op=+b.dataset.i;buildObra()});
-  $('#obM').querySelectorAll('.ob-tg button').forEach(b=>b.onclick=()=>{oproy=b.dataset.p==='1';buildObra()}); }
+  $('#obM').querySelectorAll('.ob-tg button').forEach(b=>b.onclick=()=>{oproy=b.dataset.p==='1'; const m=$('#obM'); m.classList.toggle('proy',oproy);
+    m.querySelectorAll('.ob-tg button').forEach(x=>x.classList.toggle('on',(x.dataset.p==='1')===oproy)); m.querySelector('.ob-tag').textContent=oproy?'Proyecto terminado':'Obra · '+fFecha(C.fecha);}); }
 
 /* --- Lightbox (recorre todas las imágenes en orden) --- */
 const FLAT=ROOMS.flatMap((r,i)=>r.img.map((n,j)=>({i,j,n})));

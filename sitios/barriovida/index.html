@@ -505,8 +505,8 @@ const P = [
 const LANGS = (CONFIG.idiomas || ['es']).filter(l => l === 'es' || l in C);
 let LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) return q; try { const s = localStorage.getItem('bvp.lang'); if (LANGS.includes(s)) return s; } catch (e) {}
   return 'es'; })();  // idioma base: español; el comprador elige con el botón
-const PR = P.map(([r, t]) => [new RegExp('(?<![\\p{L}])' + r + '(?![\\p{L}])', 'gu'), t]).sort((a, b) => b[0].source.length - a[0].source.length);
-window.tr = s => { if (LANG === 'es' || s == null) return s; const c = C[LANG], t = String(s), k = t.trim(); if (E[k]) return t.replace(k, E[k][c]); let o = t; for (const [re, v] of PR) o = o.replace(re, v[c]); return o; };
+const PRX = P.map(([r, t]) => [new RegExp('(?<![\\p{L}])' + r + '(?![\\p{L}])', 'gu'), t]).sort((a, b) => b[0].source.length - a[0].source.length);
+window.tr = s => { if (LANG === 'es' || s == null) return s; const c = C[LANG], t = String(s), k = t.trim(); if (E[k]) return t.replace(k, E[k][c]); let o = t; for (const [re, v] of PRX) o = o.replace(re, v[c]); return o; };
 const ORIG = new WeakMap(), ORA = new WeakMap(), NO = 'script,style,#ktaSello,[data-notr],#mPanel,.l3';
 function trN(n) { if (n.nodeType === 3) { if (!n.nodeValue.trim() || (n.parentElement && n.parentElement.closest(NO))) return; if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); const v = tr(ORIG.get(n)); if (n.nodeValue !== v) n.nodeValue = v; return; }
   if (n.nodeType !== 1 || n.matches(NO)) return; ['placeholder', 'aria-label', 'title'].forEach(a => { if (!n.hasAttribute(a)) return; let m = ORA.get(n); if (!m) ORA.set(n, m = {}); if (!(a in m)) m[a] = n.getAttribute(a); n.setAttribute(a, tr(m[a])); }); n.childNodes.forEach(trN); }
