@@ -152,7 +152,18 @@ main{flex:1;position:relative;overflow:hidden}
 .ob-m{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;margin:14px auto 0;width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,520px)}
 .ob-m img,.ob-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s ease}
 .ob-m.v .rl{object-fit:contain}.ob-m .bgv{filter:blur(28px) brightness(.55);transform:scale(1.15);object-fit:cover}.ob-m.proy .bgv{opacity:0}
-.ob-m .pj{opacity:0}.ob-m.proy .pj{opacity:1}.ob-m.proy .rl{opacity:0}
+.ob-m .pj{opacity:0}
+.ob-sb{position:relative;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin:16px auto 0;height:clamp(300px,calc(100vh - 370px),700px)}
+.ob-ph{grid-row:1;grid-column:1;position:relative;height:100%;aspect-ratio:9/17.4;border-radius:38px;padding:9px;background:#0b0c0e;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 0 2px #24272c}
+.ob-scr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#000}
+.ob-scr img,.ob-scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ob-isl{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:28%;height:20px;border-radius:999px;background:#0b0c0e;z-index:2}
+.ob-pc{grid-row:1;grid-column:2;position:relative;height:100%;margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.ob-pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ob-cap{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--mut)}.ob-cap b{color:var(--tx);font-weight:600;font-size:14px}
+.ob-cap-o{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;white-space:nowrap;background:rgba(15,17,21,.78);backdrop-filter:blur(8px);border:1px solid var(--line);padding:7px 13px;border-radius:999px;font-size:12px}.ob-cap-o b{font-size:12.5px}
+@media (max-height:820px){.ob-cap-o span{display:none}}
+.ob-pc .ob-cap{z-index:2;position:absolute;left:14px;bottom:14px;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line);padding:8px 14px;border-radius:999px}.ob-m.proy .pj{opacity:1}.ob-m.proy .rl{opacity:0}
 .ob-tag{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:12.5px}
 .ob-tg{position:absolute;right:14px;top:14px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line)}
 .ob-tg button{padding:7px 12px;border-radius:999px;font-size:12.5px;color:var(--mut)}.ob-tg button.on{background:var(--tx);color:#111}
@@ -380,7 +391,7 @@ function enter360(r){ const q=view!=='gal'&&view!=='obra'&&r[view==='top'?'top':
   pre360=[S,TX,TY]; const w=stage.clientWidth,h=stage.clientHeight; S=S*3.2; TX=w/2-q[0]/100*IW*S; TY=h/2-q[1]/100*IH*S; apply(1100);
   setTimeout(()=>$('#fx').classList.add('on'),450); setTimeout(()=>{ open360(r); setTimeout(()=>$('#fx').classList.remove('on'),250); },1150); }
 function obraDe(id){ const C=OBRA.cortes[0]; const k=C.puntos.findIndex(p=>(p.room||[]).includes(id)); return k<0?null:k; }
-$('#bob').onclick=e=>{ e.stopPropagation(); stopTour(); const k=obraDe(ROOMS[cur].id); if(k==null) return; oc=0; op=k; oproy=false; obFrom=cur; setView('obra'); if(innerWidth<760) setTimeout(()=>$('#obM').scrollIntoView({block:'center',behavior:'smooth'}),120); };
+$('#bob').onclick=e=>{ e.stopPropagation(); stopTour(); const k=obraDe(ROOMS[cur].id); if(k==null) return; oc=0; op=k; oproy=false; obFrom=cur; setView('obra'); setTimeout(()=>{ const r=$('#obM').getBoundingClientRect(); if(r.bottom>innerHeight-8||innerWidth<760) $('#obM').scrollIntoView({block:innerWidth<760?'center':'end',behavior:'smooth'}); },120); };
 $('#b360').onclick=e=>{e.stopPropagation(); enter360(ROOMS[cur])};
 $('#pvx').onclick=close360; addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv').classList.contains('on'))close360()});
 
@@ -397,15 +408,20 @@ function buildGal(){ if($('#gal').dataset.ok) return; $('#gal').dataset.ok=1;
 
 
 /* --- Avance de obra --- */
-let oc=0, op=0, oproy=false, obFrom=null;
+let oc=0, op=0, oproy=false, obFrom=null, obSB=false;
+addEventListener('resize',()=>{ if(view!=='obra') return; const P=OBRA.cortes[oc].puntos[op]; if(P&&P.vert&&((innerWidth>=760)!==obSB)) buildObra(); });
 const fFecha=d=>new Date(d+'T12:00:00').toLocaleDateString(CONFIG.locale,{day:'numeric',month:'long',year:'numeric'});
 function buildObra(){ const C=OBRA.cortes[oc]; const P=C.puntos[Math.min(op,C.puntos.length-1)];
   const bgsrc=P.tipo==='video'?P.poster:P.src;
   const media = (P.vert&&bgsrc?`<img class="bgv" src="${bgsrc}" alt="">`:'') + (P.tipo==='video' ? `<video class="rl" src="${P.src}" ${P.poster?`poster="${P.poster}"`:''} autoplay muted loop controls playsinline preload="metadata"></video>` : `<img class="rl" src="${P.src}" alt="${P.n} — ${fFecha(C.fecha)}">`);
+  const sb=P.vert&&innerWidth>=760; obSB=sb;
+  const fig = sb ? `<div class="ob-sb" id="obM"><div class="ob-ph"><div class="ob-scr">${P.tipo==='video'?`<video src="${P.src}" ${P.poster?`poster="${P.poster}"`:''} autoplay muted loop playsinline preload="metadata"></video>`:`<img src="${P.src}" alt="${P.n} — ${fFecha(C.fecha)}">`}</div><i class="ob-isl"></i><div class="ob-cap ob-cap-o"><b>Obra real</b><span>${fFecha(C.fecha)}</span></div></div>
+    ${P.proyecto?`<figure class="ob-pc"><img src="${P.proyecto}" alt="Proyecto"><figcaption class="ob-cap"><b>Proyecto</b><span>Así va a quedar</span></figcaption></figure>`:''}</div>`
+  : `<div class="ob-m${oproy?' proy':''}${P.vert?' v':''}" id="obM">${media}${P.proyecto?`<img class="pj" src="${P.proyecto}" alt="Proyecto">`:''}<span class="ob-tag">${oproy?'Proyecto terminado':'Obra · '+fFecha(C.fecha)}</span>${P.proyecto?`<div class="ob-tg"><button data-p="0" class="${oproy?'':'on'}">Obra real</button><button data-p="1" class="${oproy?'on':''}">Proyecto</button></div>`:''}</div>`;
   $('#obra').innerHTML=`<div class="ob-w"><div class="ob-h"><div><small>Avance de obra</small><h2>Así va la casa</h2><p>Cada mes se suman fotos y videos desde los mismos puntos, para ver la obra avanzar y compararla con el proyecto.</p></div>${obFrom!=null?`<button class="ob-back" id="obBack">← Volver a ${ROOMS[obFrom].n}</button>`:''}</div>
   <div class="ob-lb">Fecha de corte</div><div class="chips" id="obF">${OBRA.cortes.map((c,i)=>`<button data-i="${i}" class="${i===oc?'on':''}">${fFecha(c.fecha)}</button>`).join('')}</div>
   <div class="ob-lb">Punto</div><div class="chips" id="obP">${C.puntos.map((p,i)=>`<button data-i="${i}" class="${i===op?'on':''}">${p.n}</button>`).join('')}</div>
-  <div class="ob-m${oproy?' proy':''}${P.vert?' v':''}" id="obM">${media}${P.proyecto?`<img class="pj" src="${P.proyecto}" alt="Proyecto">`:''}<span class="ob-tag">${oproy?'Proyecto terminado':'Obra · '+fFecha(C.fecha)}</span>${P.proyecto?`<div class="ob-tg"><button data-p="0" class="${oproy?'':'on'}">Obra real</button><button data-p="1" class="${oproy?'on':''}">Proyecto</button></div>`:''}</div>
+  ${fig}
   ${C.etapa!=null||C.nota?`<p class="ob-n">${C.etapa!=null?`<b>Etapa: ${OBRA.etapas[C.etapa]}.</b> `:''}${C.nota||''}</p>`:''}
   ${C.etapa!=null?`<div class="ob-tl">${OBRA.etapas.map((e,i)=>`<div class="${i<C.etapa?'ok':i===C.etapa?'now':''}">${e}</div>`).join('')}</div>`:''}</div>`;
   if($('#obBack')) $('#obBack').onclick=()=>{ const k=obFrom; obFrom=null; setView('axo'); sel(k); };
