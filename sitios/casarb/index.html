@@ -71,6 +71,7 @@ main{flex:1;position:relative;overflow:hidden}
 .cimg img{width:100%;height:100%;object-fit:cover;transition:opacity .3s}
 .cimg .nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(14,16,19,.65);display:grid;place-items:center;font-size:16px}
 .cimg .nav.p{left:10px}.cimg .nav.n{right:10px}
+.cimg .bob{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--ac);color:#111;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .cimg .cnt{position:absolute;right:10px;bottom:10px;font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(14,16,19,.7)}
 .cbody{padding:16px 18px 18px;display:flex;align-items:center;gap:14px}
 .cbody .n{font:400 30px/1 'Marcellus',serif;color:var(--ac);min-width:42px}
@@ -146,16 +147,18 @@ main{flex:1;position:relative;overflow:hidden}
 .ob-w{max-width:1100px;margin:0 auto}.ob-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
 .ob-h small{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ac)}.ob-h h2{font:400 clamp(24px,3vw,34px)/1.1 'Marcellus',serif;margin-top:6px}.ob-h p{color:var(--mut);font-size:13.5px;margin-top:6px;max-width:560px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mut);transition:all .15s}.chips button.on{background:var(--tx);color:#111;border-color:var(--tx)}.chips button:hover{border-color:rgba(255,255,255,.3)}
+.ob-back{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px}.ob-back:hover{border-color:var(--ac)}
 .ob-lb{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
 .ob-m{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;margin:14px auto 0;width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,520px)}
 .ob-m img,.ob-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s ease}
+.ob-m.v .rl{object-fit:contain}.ob-m .bgv{filter:blur(28px) brightness(.55);transform:scale(1.15);object-fit:cover}.ob-m.proy .bgv{opacity:0}
 .ob-m .pj{opacity:0}.ob-m.proy .pj{opacity:1}.ob-m.proy .rl{opacity:0}
 .ob-tag{position:absolute;left:14px;bottom:14px;z-index:2;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:12.5px}
 .ob-tg{position:absolute;right:14px;top:14px;z-index:2;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(15,17,21,.75);backdrop-filter:blur(8px);border:1px solid var(--line)}
 .ob-tg button{padding:7px 12px;border-radius:999px;font-size:12.5px;color:var(--mut)}.ob-tg button.on{background:var(--tx);color:#111}
 .ob-n{margin-top:12px;color:var(--mut);font-size:13.5px}.ob-n b{color:var(--tx);font-weight:600}
 .ob-tl{display:flex;gap:0;margin:22px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ob-tl div{flex:1;padding:10px 12px;font-size:12px;color:var(--mut);border-right:1px solid var(--line)}.ob-tl div:last-child{border-right:0}.ob-tl div.ok{background:rgba(216,199,163,.12);color:var(--tx)}.ob-tl div.now{background:var(--ac);color:#111;font-weight:600}
-@media (max-width:760px){.ob-m{aspect-ratio:4/3}.ob-tl{flex-wrap:wrap}.ob-tl div{flex:1 1 33%;border-bottom:1px solid var(--line)}}
+@media (max-width:760px){.ob-m{aspect-ratio:4/3}.ob-m.v{aspect-ratio:3/4}.ob-tl{flex-wrap:wrap}.ob-tl div{flex:1 1 33%;border-bottom:1px solid var(--line)}}
 #look{align-items:center}#look .sep{width:1px;height:18px;background:var(--line);margin:0 3px}#tod{display:flex;gap:3px}
 #plan{transition:opacity .35s}
 #mapi{position:fixed;inset:0;z-index:45;background:#0F1115;transition:opacity 1.2s ease}#mapi.out{opacity:0;pointer-events:none}#mapi #mapc{position:absolute;inset:0}
@@ -206,7 +209,7 @@ Showroom de vivienda unifamiliar en formato "house tour" (dollhouse 3D + planta 
     <button id="gen">⤢ Ver toda la casa</button>
     <div class="hint" id="hint">Tocá un número para entrar al ambiente</div>
     <article id="card" class="off">
-      <div class="cimg" id="cimg"><img id="cpic" alt=""><button class="nav p" id="cprev">‹</button><button class="nav n" id="cnext">›</button><span class="cnt num" id="ccnt"></span><button class="cx" id="cx" aria-label="Volver a la vista general" title="Volver a la vista general">✕</button><button class="b360" id="b360" style="display:none">Ver 360°</button></div>
+      <div class="cimg" id="cimg"><img id="cpic" alt=""><button class="nav p" id="cprev">‹</button><button class="nav n" id="cnext">›</button><span class="cnt num" id="ccnt"></span><button class="cx" id="cx" aria-label="Volver a la vista general" title="Volver a la vista general">✕</button><button class="b360" id="b360" style="display:none">Ver 360°</button><button class="bob" id="bob" style="display:none">● Cómo va hoy</button></div>
       <div class="cbody"><span class="n num" id="cnum"></span><div><h3 id="cname"></h3><p id="csub"></p></div>
         <div class="x"><button id="cback" title="Anterior">←</button><button id="cfwd" title="Siguiente">→</button></div></div>
     </article>
@@ -263,6 +266,13 @@ const BORDE_CIUDAD = [[-57.28678,-25.24594],[-57.30717,-25.22324],[-57.30727,-25
 const OBRA = {
   etapas: ["Movimiento de suelo","Fundaciones","Mampostería","Techo","Instalaciones","Terminaciones","Entrega"],
   cortes: [
+    { fecha:"2026-12-06", etapa:5, nota:"Techo terminado. Dormitorios y pasillo revocados y pintados; en el estar se está terminando el living hundido.",
+      puntos:[
+        { id:"estar", n:"02 · Estar", room:["estar"], tipo:"foto", src:"obra/2026-12-06/estar.webp", proyecto:"img/r07.webp", vert:true },
+        { id:"social", n:"02·03·04 · Estar, comedor y cocina", room:["comedor","cocina"], tipo:"video", src:"obra/2026-12-06/estar-comedor-cocina.mp4", poster:"obra/2026-12-06/estar-comedor-cocina.jpg", proyecto:"img/r05.webp", vert:true },
+        { id:"pasillo", n:"06 · Pasillo", room:["pasillo"], tipo:"foto", src:"obra/2026-12-06/pasillo.webp", proyecto:"img/r16.webp", vert:true },
+        { id:"dormp", n:"07 · Dormitorio principal", room:["dormp"], tipo:"video", src:"obra/2026-12-06/dorm-principal.mp4", poster:"obra/2026-12-06/dorm-principal.jpg", proyecto:"img/r17.webp", vert:true },
+        { id:"dorm2", n:"11 · Dormitorio 2", room:["dorm2"], tipo:"video", src:"obra/2026-12-06/dorm-2.mp4", poster:"obra/2026-12-06/dorm-2.jpg", proyecto:"img/r23.webp", vert:true } ] },
     { fecha:"2026-11-20", etapa:null, nota:"",
       puntos:[ { id:"dron", n:"Vista aérea (dron)", tipo:"foto", src:"obra/2026-11-20/dron.webp", proyecto:"img/r39.webp" } ] }
   ]
@@ -328,7 +338,7 @@ function sel(i,keepPic){ cur=i; if(!keepPic) pic=0; const r=ROOMS[i];
   try{history.replaceState(null,'','#'+r.id)}catch(e){} }
 function showPic(){ const r=ROOMS[cur]; const n=r.img.length; const im=$('#cpic'); im.style.opacity=.2;
   const src=`img/r${pad(r.img[pic])}.webp`; const pre=new Image(); pre.onload=()=>{im.src=src; im.alt=`${r.n} — vista ${pic+1}`; im.style.opacity=1}; pre.src=src;
-  $('#ccnt').textContent=`${pic+1}/${n}`; $('#b360').style.display=r.pano?'':'none'; $('#cprev').style.display=$('#cnext').style.display=n>1?'':'none'; }
+  $('#ccnt').textContent=`${pic+1}/${n}`; const ob=obraDe(r.id); $('#bob').style.display=ob!=null?'':'none'; $('#b360').style.display=r.pano?'':'none'; $('#cprev').style.display=$('#cnext').style.display=n>1?'':'none'; }
 $('#cprev').onclick=e=>{e.stopPropagation();stopTour();const n=ROOMS[cur].img.length;pic=(pic-1+n)%n;showPic()};
 $('#cnext').onclick=e=>{e.stopPropagation();stopTour();const n=ROOMS[cur].img.length;pic=(pic+1)%n;showPic()};
 $('#cback').onclick=()=>{stopTour();sel((cur-1+ROOMS.length)%ROOMS.length)};
@@ -369,6 +379,8 @@ let pre360=null;
 function enter360(r){ const q=view!=='gal'&&view!=='obra'&&r[view==='top'?'top':'axo']; if(!q||matchMedia('(prefers-reduced-motion: reduce)').matches){ open360(r); return; }
   pre360=[S,TX,TY]; const w=stage.clientWidth,h=stage.clientHeight; S=S*3.2; TX=w/2-q[0]/100*IW*S; TY=h/2-q[1]/100*IH*S; apply(1100);
   setTimeout(()=>$('#fx').classList.add('on'),450); setTimeout(()=>{ open360(r); setTimeout(()=>$('#fx').classList.remove('on'),250); },1150); }
+function obraDe(id){ const C=OBRA.cortes[0]; const k=C.puntos.findIndex(p=>(p.room||[]).includes(id)); return k<0?null:k; }
+$('#bob').onclick=e=>{ e.stopPropagation(); stopTour(); const k=obraDe(ROOMS[cur].id); if(k==null) return; oc=0; op=k; oproy=false; obFrom=cur; setView('obra'); if(innerWidth<760) setTimeout(()=>$('#obM').scrollIntoView({block:'center',behavior:'smooth'}),120); };
 $('#b360').onclick=e=>{e.stopPropagation(); enter360(ROOMS[cur])};
 $('#pvx').onclick=close360; addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pv').classList.contains('on'))close360()});
 
@@ -378,23 +390,25 @@ function setView(v){ view=v; $('#tabs').querySelectorAll('button').forEach(b=>b.
   const g=v==='gal'||v==='obra'; $('#gal').classList.toggle('on',v==='gal'); $('#obra').classList.toggle('on',v==='obra'); stage.style.display=$('.zoom').style.display=g?'none':''; $('#hint').style.display=g?'none':'';
   $('#bar').style.display=v==='obra'?'none':''; $('#gen').classList.toggle('on',!g&&cur>=0); $('#look').style.display=g?'none':''; if(g){ $('#card').classList.add('off'); v==='gal'?buildGal():buildObra(); return; }
   renderPins(); const q=cur>=0&&ROOMS[cur][v==='top'?'top':'axo']; if(q){ $('#card').classList.remove('off'); focus(...q,false);} else { if(cur>=0) $('#card').classList.add('off'); fit(false);} }
-$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour();setView(b.dataset.v)});
+$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopTour();obFrom=null;setView(b.dataset.v)});
 function buildGal(){ if($('#gal').dataset.ok) return; $('#gal').dataset.ok=1;
   $('#gal').innerHTML=ROOMS.map((r,i)=>`<h4><em class="num">${pad(i+1)}</em>${r.n}</h4><div class="grid">${r.img.map((n,j)=>`<button data-i="${i}" data-j="${j}"><img loading="lazy" src="img/t${pad(n)}.webp" alt="${r.n}"></button>`).join('')}</div>`).join('');
   $('#gal').querySelectorAll('.grid button').forEach(b=>b.onclick=()=>openLB(+b.dataset.i,+b.dataset.j)); }
 
 
 /* --- Avance de obra --- */
-let oc=0, op=0, oproy=false;
+let oc=0, op=0, oproy=false, obFrom=null;
 const fFecha=d=>new Date(d+'T12:00:00').toLocaleDateString(CONFIG.locale,{day:'numeric',month:'long',year:'numeric'});
 function buildObra(){ const C=OBRA.cortes[oc]; const P=C.puntos[Math.min(op,C.puntos.length-1)];
-  const media = P.tipo==='video' ? `<video class="rl" src="${P.src}" controls playsinline preload="metadata"></video>` : `<img class="rl" src="${P.src}" alt="${P.n} — ${fFecha(C.fecha)}">`;
-  $('#obra').innerHTML=`<div class="ob-w"><div class="ob-h"><div><small>Avance de obra</small><h2>Así va la casa</h2><p>Cada mes se suman fotos y videos desde los mismos puntos, para ver la obra avanzar y compararla con el proyecto.</p></div></div>
+  const bgsrc=P.tipo==='video'?P.poster:P.src;
+  const media = (P.vert&&bgsrc?`<img class="bgv" src="${bgsrc}" alt="">`:'') + (P.tipo==='video' ? `<video class="rl" src="${P.src}" ${P.poster?`poster="${P.poster}"`:''} autoplay muted loop controls playsinline preload="metadata"></video>` : `<img class="rl" src="${P.src}" alt="${P.n} — ${fFecha(C.fecha)}">`);
+  $('#obra').innerHTML=`<div class="ob-w"><div class="ob-h"><div><small>Avance de obra</small><h2>Así va la casa</h2><p>Cada mes se suman fotos y videos desde los mismos puntos, para ver la obra avanzar y compararla con el proyecto.</p></div>${obFrom!=null?`<button class="ob-back" id="obBack">← Volver a ${ROOMS[obFrom].n}</button>`:''}</div>
   <div class="ob-lb">Fecha de corte</div><div class="chips" id="obF">${OBRA.cortes.map((c,i)=>`<button data-i="${i}" class="${i===oc?'on':''}">${fFecha(c.fecha)}</button>`).join('')}</div>
   <div class="ob-lb">Punto</div><div class="chips" id="obP">${C.puntos.map((p,i)=>`<button data-i="${i}" class="${i===op?'on':''}">${p.n}</button>`).join('')}</div>
-  <div class="ob-m${oproy?' proy':''}" id="obM">${media}${P.proyecto?`<img class="pj" src="${P.proyecto}" alt="Proyecto">`:''}<span class="ob-tag">${oproy?'Proyecto terminado':'Obra · '+fFecha(C.fecha)}</span>${P.proyecto?`<div class="ob-tg"><button data-p="0" class="${oproy?'':'on'}">Obra real</button><button data-p="1" class="${oproy?'on':''}">Proyecto</button></div>`:''}</div>
+  <div class="ob-m${oproy?' proy':''}${P.vert?' v':''}" id="obM">${media}${P.proyecto?`<img class="pj" src="${P.proyecto}" alt="Proyecto">`:''}<span class="ob-tag">${oproy?'Proyecto terminado':'Obra · '+fFecha(C.fecha)}</span>${P.proyecto?`<div class="ob-tg"><button data-p="0" class="${oproy?'':'on'}">Obra real</button><button data-p="1" class="${oproy?'on':''}">Proyecto</button></div>`:''}</div>
   ${C.etapa!=null||C.nota?`<p class="ob-n">${C.etapa!=null?`<b>Etapa: ${OBRA.etapas[C.etapa]}.</b> `:''}${C.nota||''}</p>`:''}
   ${C.etapa!=null?`<div class="ob-tl">${OBRA.etapas.map((e,i)=>`<div class="${i<C.etapa?'ok':i===C.etapa?'now':''}">${e}</div>`).join('')}</div>`:''}</div>`;
+  if($('#obBack')) $('#obBack').onclick=()=>{ const k=obFrom; obFrom=null; setView('axo'); sel(k); };
   $('#obF').querySelectorAll('button').forEach(b=>b.onclick=()=>{oc=+b.dataset.i;op=0;buildObra()});
   $('#obP').querySelectorAll('button').forEach(b=>b.onclick=()=>{op=+b.dataset.i;buildObra()});
   $('#obM').querySelectorAll('.ob-tg button').forEach(b=>b.onclick=()=>{oproy=b.dataset.p==='1'; const m=$('#obM'); m.classList.toggle('proy',oproy);
