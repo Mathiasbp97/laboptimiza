@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Urban Mariscal · Showroom</title>
+<meta name="description" content="Elegí el piso sobre el edificio, mirá las tipologías y consultá por WhatsApp. Urban Mariscal, Barrio Mariscal, Asunción.">
+<meta property="og:title" content="Urban Mariscal · Showroom">
+<meta property="og:description" content="Elegí el piso sobre el edificio, mirá las tipologías y consultá por WhatsApp. Urban Mariscal, Barrio Mariscal, Asunción.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="theme-color" content="#0E0F12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+CONTEXTO
+========
+Showroom KTA Visual (versión "lite") armado como DEMO con material público de la desarrolladora.
+Un solo HTML + carpeta img/. Sin build. Todo sale del objeto DATA (abajo).
+ 1) Edificio: render real; cada piso es un polígono calibrado sobre la foto (DATA.torre: 3 aristas xL/xC/xR con y de la
+    losa superior e inferior; los pisos se interpolan linealmente en cada arista).
+ 2) Piso: si hay planta (DATA.planta) se marcan los departamentos con su estado; si no, se muestran las tipologías.
+ 3) Ficha: plano/render de la tipología, datos, WhatsApp de ventas con el depto prellenado, compartir (#u=…).
+Estados: de EJEMPLO (hash determinístico) hasta conectar la planilla/panel del cliente.
+-->
+<style>
+:root{--ac:#B86B6E;--bg:#0E0F12;--pn:rgba(18,20,24,.82);--bd:rgba(255,255,255,.09);--tx:#F3F1EC;--mu:rgba(243,241,236,.62);--ok:#10B981;--am:#F59E0B;--no:#EF4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.glass{background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd)}
+#app{position:fixed;inset:0}
+/* top */
+#top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#brand{display:flex;flex-direction:column;line-height:1.05}
+#brand b{font-size:20px;font-weight:800;letter-spacing:.02em}
+#brand span{font-size:11.5px;color:var(--mu);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+#nav{margin-left:auto;display:flex;gap:6px;padding:5px;border-radius:999px}
+#nav button{padding:8px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mu);white-space:nowrap;transition:.15s}
+#nav button:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+#nav button.cta{background:var(--ac);color:#fff}
+/* hero */
+#hero{position:absolute;inset:0}
+#hsvg{width:100%;height:100%;display:block;touch-action:manipulation}
+.fl{fill:transparent;stroke:transparent;cursor:pointer;transition:fill .18s,stroke .18s}
+.fl:hover,.fl.hi{fill:color-mix(in srgb,var(--ac) 38%,transparent);stroke:#fff;stroke-width:2.5}
+.fl.sel{fill:color-mix(in srgb,var(--ac) 55%,transparent);stroke:#fff;stroke-width:3}
+#tip{position:absolute;pointer-events:none;z-index:15;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;opacity:0;transition:opacity .15s;white-space:nowrap}
+#tip small{display:block;font-weight:500;color:var(--mu);font-size:11.5px}
+/* floor list */
+#flist{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:10;width:250px;border-radius:18px;padding:8px;max-height:calc(100% - 170px);overflow:auto}
+#flist h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);padding:8px 10px 10px;font-weight:700}
+.fr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:12px;text-align:left;transition:.15s}
+.fr:hover,.fr.hi{background:rgba(255,255,255,.07)}
+.fr b{font-size:14px;min-width:56px}
+.fr .bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.fr .bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.fr span{font-size:12px;color:var(--mu);min-width:28px;text-align:right}
+/* hero card */
+#hcard{position:absolute;left:18px;bottom:62px;z-index:10;width:min(380px,calc(100% - 36px));border-radius:18px;padding:16px 18px}
+#hcard .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);font-weight:800}
+#hcard h1{font-size:26px;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em}
+#hcard p{font-size:13.5px;color:var(--mu);line-height:1.5}
+#hcard .stats{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+#hcard .st b{display:block;font-size:17px;font-weight:800}#hcard .st small{font-size:11px;color:var(--mu)}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+/* kta seal */
+#seal{position:absolute;left:18px;bottom:16px;z-index:11;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mu);text-decoration:none;padding:6px 10px;border-radius:999px}
+#seal b{color:var(--tx);letter-spacing:.08em}
+#seal svg{width:16px;height:16px}
+/* floor view */
+#fview{position:absolute;inset:0;z-index:30;background:radial-gradient(1200px 700px at 50% 40%,#1A1C21,#0B0C0F);display:none;flex-direction:column}
+#fview.on{display:flex;animation:fin .35s ease}
+@keyframes fin{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+#fhd{display:flex;align-items:center;gap:12px;padding:14px 18px;flex-wrap:wrap}
+#fhd .back{width:42px;height:42px;border-radius:12px;font-size:20px}
+#fhd h2{font-size:22px;font-weight:800}
+#fhd p{font-size:12.5px;color:var(--mu)}
+#fnav{display:flex;gap:6px;margin-left:auto}
+#fnav button{width:40px;height:40px;border-radius:12px;font-size:16px}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--mu);align-items:center;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#fbody{flex:1;min-height:0;position:relative;padding:0 18px 18px}
+#psvg{width:100%;height:100%;display:block}
+.un{cursor:pointer;transition:fill-opacity .15s,stroke-width .15s;stroke:#fff;stroke-width:0;fill-opacity:.38}
+.un:hover{fill-opacity:.6;stroke-width:3}
+.ul{pointer-events:none;font-weight:800;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:5px}
+#tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1100px;margin:0 auto;overflow:auto;height:100%;align-content:start;padding-bottom:20px}
+.tc{border-radius:16px;overflow:hidden;text-align:left;transition:.18s;display:flex;flex-direction:column}
+.tc:hover{transform:translateY(-3px);border-color:var(--ac)}
+.tc .im{aspect-ratio:4/3;background:#1d1f24 center/cover}
+.tc .bd{padding:12px 14px}
+.tc b{font-size:15px}.tc p{font-size:12.5px;color:var(--mu);margin-top:4px;line-height:1.45}
+.tc .ct{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--ok)}
+.note{font-size:12px;color:var(--mu);line-height:1.5;max-width:1100px;margin:0 auto 12px;padding:10px 14px;border-radius:12px}
+.note a{color:var(--ac)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mbox{width:min(980px,100%);max-height:calc(100% - 10px);overflow:auto;border-radius:20px;padding:20px;background:#15171B;border:1px solid var(--bd)}
+.mhd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.mhd h3{font-size:20px;font-weight:800}.mhd p{font-size:12.5px;color:var(--mu);margin-top:3px}
+.xb{margin-left:auto;width:38px;height:38px;border-radius:11px;font-size:20px;background:rgba(255,255,255,.06)}
+.fic{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.fic .pl{background:#F4F1EC;border-radius:14px;overflow:hidden;cursor:zoom-in;display:grid;place-items:center;min-height:260px}
+.fic .pl img{width:100%;display:block}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.dl div{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.dl small{display:block;font-size:11px;color:var(--mu)}.dl b{font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 14px;border-radius:13px;font-weight:700;font-size:14px;margin-top:8px;transition:.15s}
+.btn.p{background:var(--ac);color:#fff}.btn.p:hover{filter:brightness(1.08)}
+.btn.g{background:rgba(255,255,255,.06);border:1px solid var(--bd)}.btn.g:hover{background:rgba(255,255,255,.1)}
+.btn.wa{background:#1FA855;color:#fff}
+.small{font-size:11.5px;color:var(--mu);line-height:1.5;margin-top:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gal button{border-radius:14px;overflow:hidden;position:relative;aspect-ratio:4/3;background:#1d1f24 center/cover}
+.gal button span{position:absolute;left:8px;bottom:8px;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.6)}
+#lb{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:16px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:12px;background:#F4F1EC}
+#lb .cap{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.6)}
+#lb .ar{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);font-size:22px}
+.fs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fs label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px}
+.fs select{padding:10px;border-radius:11px;background:#1d1f24;color:var(--tx);border:1px solid var(--bd);font:inherit}
+.rs{display:flex;flex-direction:column;gap:6px}
+.ri{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);text-align:left;transition:.15s}
+.ri:hover{border-color:var(--ac);background:rgba(255,255,255,.03)}
+.ri b{min-width:54px}.ri div{flex:1;font-size:13px}.ri small{color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:90;padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#intro{position:fixed;inset:0;z-index:100;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .7s}
+#intro b{font-size:clamp(30px,6vw,56px);font-weight:800;letter-spacing:.04em}
+#intro span{font-size:13px;color:var(--mu);letter-spacing:.2em;text-transform:uppercase}
+#intro.out{opacity:0;pointer-events:none}
+.ubi{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.ubi img{width:100%;border-radius:14px;cursor:zoom-in;background:#F4F1EC}
+@media (max-width:860px){
+ #nav{position:fixed;left:10px;right:10px;bottom:10px;top:auto;margin:0;justify-content:space-between;z-index:25;overflow:auto}
+ #nav button{padding:9px 10px;font-size:12px}
+ #top{padding:12px 14px}#brand b{font-size:17px}
+ #flist{right:auto;left:10px;top:auto;bottom:72px;transform:none;width:calc(100% - 20px);max-height:none;padding:6px;display:flex;gap:6px;overflow-x:auto;border-radius:16px}
+ #flist h3{display:none}
+ .fr{flex-direction:column;align-items:flex-start;gap:4px;min-width:74px;padding:8px}
+ .fr b{min-width:0;font-size:13px}.fr .bar{width:100%;flex:none}.fr span{text-align:left}
+ #hcard{display:none}#hint{bottom:auto;top:62px;font-size:12px}
+ #seal{left:auto;right:10px;bottom:auto;top:58px;display:none}
+ .fic,.ubi{grid-template-columns:1fr}
+ .mbox{padding:16px}
+ #fhd{padding:12px 12px 8px}#fhd h2{font-size:19px}#fbody{padding:0 10px 76px}
+}
+@media (max-width:860px) and (orientation:portrait){#fbody.pl{overflow:auto;-webkit-overflow-scrolling:touch}#fbody.pl #psvg{height:min(540px,calc(100% - 44px));width:auto;aspect-ratio:2099/1024;max-width:none;margin-top:6px}#fbody.pl::after{content:'Deslizá para ver toda la planta →';position:sticky;left:0;display:block;font-size:12px;color:var(--mu);padding:10px 4px}}
+@media (orientation:landscape) and (max-height:520px){
+ #hcard{display:none}#hint{display:none}
+ #flist{display:block;left:auto;right:10px;top:56px;bottom:auto;transform:none;max-height:calc(100% - 66px);width:190px;overflow:auto}
+ #flist .fr{flex-direction:row;align-items:center;min-width:0;padding:6px 8px}#flist .fr .bar{flex:1;width:auto}
+ #nav button{padding:7px 9px}
+ #nav{bottom:auto;top:8px;left:auto;right:10px;position:absolute}
+ #top{padding:8px 12px}#seal{display:none}
+ #fhd{padding:6px 12px}#fbody{padding:0 10px 8px}
+}
+</style>
+</head>
+<body>
+<div id="intro"><b id="iT"></b><span id="iS"></span></div>
+<div id="app">
+ <div id="hero"><svg id="hsvg" preserveAspectRatio="xMidYMid slice"><image id="himg" x="0" y="0"/><g id="floors"></g></svg></div>
+ <div id="top"><div id="brand"><b id="bT"></b><span id="bS"></span></div>
+  <div id="nav" class="glass">
+   <button data-a="buscar">Buscar</button><button data-a="tipos">Tipologías</button><button data-a="amen">Amenities</button><button data-a="ubi">Ubicación</button><button data-a="wa" class="cta">Consultar</button>
+  </div></div>
+ <div id="flist" class="glass"><h3>Elegí tu piso</h3><div id="frows" style="display:contents"></div></div>
+ <div id="hcard" class="glass"><div class="k" id="hK"></div><h1 id="hT"></h1><p id="hP"></p><div class="stats" id="hSt"></div></div>
+ <div id="hint" class="glass">Tocá un piso del edificio</div>
+ <a id="seal" class="glass" href="https://ktavisual.pages.dev" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/></svg><span>Showroom por <b>KTA VISUAL</b></span></a>
+ <div id="tip" class="glass"></div>
+ <section id="fview">
+  <div id="fhd"><button class="back glass" id="fBack" aria-label="Volver">←</button><div><h2 id="fT"></h2><p id="fP"></p></div>
+   <div class="leg" id="leg"></div>
+   <div id="fnav"><button class="glass" id="fUp" aria-label="Piso de arriba">▲</button><button class="glass" id="fDn" aria-label="Piso de abajo">▼</button></div></div>
+  <div id="fbody"></div>
+ </section>
+</div>
+<div class="modal" id="mod"><div class="mbox" id="mbox"></div></div>
+<div id="lb"><button class="ar" id="lbP" style="left:14px">‹</button><img alt=""><button class="ar" id="lbN" style="right:14px">›</button><div class="cap"></div></div>
+<div id="toast" class="glass"></div>
+<script>
+const DATA = {"nombre": "Urban Mariscal", "by": "by Urban Domus", "dev": "Urban Domus", "kicker": "Lanzamiento · Barrio Mariscal", "acento": "#B86B6E", "seed": "um1", "descripcion": "80 departamentos equipados en 8 pisos, pensados para renta temporal y tradicional. Piscina, coworking, gimnasio, sauna, quincho y laundry.", "stats": [["80", "departamentos"], ["8", "pisos"], ["120", "cuotas máx."]], "hero": {"img": "img/galeria-01.jpg", "w": 2000, "h": 1493, "focus": [980, 250, 1900, 1430]}, "torre": {"aristas": [[1055, 440, 1000], [1390, 412, 1185], [1830, 432, 1105]]}, "pisos": 8, "pisoDesde": 1, "porPiso": 10, "planta": null, "ejemploPlanta": "https://vidalta.pages.dev", "whatsapp": "595986700718", "precioTxt": "Consultar", "pagoTxt": "Planes de pago de hasta 120 meses, para que la unidad se vaya pagando con su renta futura (Urban Domus).", "tipologias": {"MO": {"n": "Monoambiente", "m2": "30 m²", "amb": "Monoambiente", "bal": "Renta temporal", "img": "img/galeria-08.jpg", "desc": "Cocina amoblada y equipada con horno, anafe y campana, ambiente climatizado, termocalefón y baño con mampara."}, "LO": {"n": "Monoambiente lock-off", "m2": "desde 64,80 m²", "amb": "2 unidades independientes", "bal": "Renta doble", "img": "img/galeria-09.jpg", "desc": "Dos unidades independientes que pueden alquilarse por separado o en conjunto."}, "1D": {"n": "1 dormitorio", "m2": "Consultar", "amb": "Dormitorio + estar", "bal": "Vivir o rentar", "img": "img/galeria-09.jpg", "desc": "Dormitorio y living climatizados, placar en dormitorio, cocina amoblada y equipada."}}, "amenities": [{"n": "Piscina", "img": "img/galeria-06.jpg"}, {"n": "Piscina y deck", "img": "img/galeria-07.jpg"}, {"n": "Lobby", "img": "img/galeria-04.jpg"}, {"n": "Recepción", "img": "img/galeria-05.jpg"}, {"n": "Coworking", "img": "img/galeria-10.jpg"}, {"n": "Quincho", "img": "img/galeria-11.jpg"}, {"n": "Acceso", "img": "img/galeria-03.jpg"}, {"n": "Esquina", "img": "img/galeria-02.jpg"}], "mapa": "img/mapa.jpg", "direccion": "Eulogio Estigarribia esq. Torreani Viera · Asunción", "mapsQ": "Eulogio Estigarribia y Torreani Viera, Asunción, Paraguay", "ubicTxt": "En el Barrio Mariscal, una zona donde la demanda de alquiler ya existe: gastronomía, oficinas y servicios a pocas cuadras."};
+// ======================================================================
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={disponible:'#10B981',reservado:'#F59E0B',vendido:'#EF4444'};
+const ESTN={disponible:'Disponible',reservado:'Reservado',vendido:'Vendido'};
+document.documentElement.style.setProperty('--ac',DATA.acento);
+document.title=DATA.nombre+' · Showroom';
+$('#iT').textContent=$('#bT').textContent=DATA.nombre; $('#iS').textContent=$('#bS').textContent=DATA.by;
+$('#hK').textContent=DATA.kicker; $('#hT').textContent=DATA.nombre; $('#hP').textContent=DATA.descripcion;
+$('#hSt').innerHTML=DATA.stats.map(s=>`<div class="st"><b class="num">${esc(s[0])}</b><small>${esc(s[1])}</small></div>`).join('');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+// ---------- estados de ejemplo (determinístico) ----------
+function h(s){let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}x^=x>>>16;x=Math.imul(x,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return (x>>>0)/4294967295}
+function estado(id,piso){const r=h(DATA.seed+id);const top=piso/DATA.pisos;const v=0.10+0.18*(1-top), rs=0.12;return r<v?'vendido':r<v+rs?'reservado':'disponible'}
+const PISOS=[...Array(DATA.pisos)].map((_,i)=>DATA.pisoDesde+i);
+const UNITS=[];
+if(DATA.planta){PISOS.forEach(p=>DATA.planta.units.forEach(u=>{const id=p+u.n;UNITS.push({id,piso:p,n:u.n,t:u.t,poly:u.poly,lbl:u.lbl,est:estado(id,p)})}))}
+else{PISOS.forEach(p=>{for(let i=1;i<=DATA.porPiso;i++){const id=p+String(i).padStart(2,'0');UNITS.push({id,piso:p,n:String(i).padStart(2,'0'),t:null,est:estado(id,p)})}})}
+const libres=p=>UNITS.filter(u=>u.piso===p&&u.est==='disponible').length;
+const totPiso=p=>UNITS.filter(u=>u.piso===p).length;
+// ---------- hero ----------
+const R=DATA.hero, T=DATA.torre;
+$('#himg').setAttribute('href',R.img);$('#himg').setAttribute('width',R.w);$('#himg').setAttribute('height',R.h);
+function vb(){const W=innerWidth,H=innerHeight,ar=W/H;let [x0,y0,x1,y1]=R.focus;if(W>H&&W>=600)x1+=(x1-x0)*(W>=1000?0.3:0.32);let w=x1-x0,hh=y1-y0;
+ // amplía el foco para cubrir la pantalla manteniendo el edificio entero, dentro de la imagen
+ if(w/hh<ar){const nw=hh*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-hh)/2;hh=nh}
+ if(w>R.w){const k=R.w/w;w=R.w;hh*=k}if(hh>R.h){const k=R.h/hh;hh=R.h;w*=k}
+ x0=Math.max(0,Math.min(R.w-w,x0));y0=Math.max(0,Math.min(R.h-hh,y0));
+ if(W<=860&&H>W){y0=Math.max(0,Math.min(R.h-hh,y0+hh*0.06))}
+ $('#hsvg').setAttribute('viewBox',`${x0} ${y0} ${w} ${hh}`)}
+addEventListener('resize',vb);vb();
+const edge=(e,i)=>e[1]+(e[2]-e[1])*i/DATA.pisos; // y en la arista para la losa i (0 = arriba)
+function floorPoly(p){const k=p-DATA.pisoDesde; const it=DATA.pisos-1-k, ib=it+1; // índices de losa
+ const pts=[]; T.aristas.forEach(e=>pts.push([e[0],edge(e,it)])); [...T.aristas].reverse().forEach(e=>pts.push([e[0],edge(e,ib)]));
+ return pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}
+$('#floors').innerHTML=PISOS.map(p=>`<polygon class="fl" data-p="${p}" points="${floorPoly(p)}"/>`).join('');
+$('#frows').innerHTML=[...PISOS].reverse().map(p=>{const l=libres(p),t=totPiso(p);return `<button class="fr" data-p="${p}"><b>Piso ${p}</b><span class="bar"><i style="width:${Math.round(100*l/t)}%"></i></span><span class="num">${l}</span></button>`}).join('');
+function hi(p,on){$$(`.fl[data-p="${p}"],.fr[data-p="${p}"]`).forEach(e=>e.classList.toggle('hi',on))}
+$$('.fl').forEach(el=>{const p=+el.dataset.p;
+ el.addEventListener('mouseenter',()=>{hi(p,1);const t=$('#tip');t.innerHTML=`Piso ${p}<small>${libres(p)} de ${totPiso(p)} disponibles</small>`;t.style.opacity=1});
+ el.addEventListener('mousemove',e=>{const t=$('#tip');t.style.left=(e.clientX+16)+'px';t.style.top=(e.clientY+12)+'px'});
+ el.addEventListener('mouseleave',()=>{hi(p,0);$('#tip').style.opacity=0});
+ el.addEventListener('click',()=>openFloor(p))});
+$$('.fr').forEach(el=>{const p=+el.dataset.p;el.addEventListener('mouseenter',()=>hi(p,1));el.addEventListener('mouseleave',()=>hi(p,0));el.addEventListener('click',()=>openFloor(p))});
+// ---------- piso ----------
+let cur=null;
+$('#leg').innerHTML=Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${ESTN[k]}</span>`).join('')+`<span style="opacity:.7">· estados de ejemplo</span>`;
+function openFloor(p){cur=p;$('#tip').style.opacity=0;$$('.fl').forEach(e=>e.classList.toggle('sel',+e.dataset.p===p));
+ $('#fT').textContent='Piso '+p; $('#fP').textContent=`${libres(p)} de ${totPiso(p)} departamentos disponibles`;
+ const B=$('#fbody');B.classList.toggle('pl',!!DATA.planta);
+ if(DATA.planta){const P=DATA.planta;
+  B.innerHTML=`<svg id="psvg" viewBox="0 0 ${P.w} ${P.h}" preserveAspectRatio="xMidYMid meet"><rect width="${P.w}" height="${P.h}" rx="24" fill="#F4F1EC"/><image href="${P.img}" width="${P.w}" height="${P.h}"/>${UNITS.filter(u=>u.piso===p).map(u=>`<polygon class="un" data-u="${u.id}" points="${u.poly.map(q=>q.join(',')).join(' ')}" fill="${COL[u.est]}"/><text class="ul" x="${u.lbl[0]}" y="${u.lbl[1]}" text-anchor="middle" font-size="${P.fs||30}">${u.id}</text>`).join('')}</svg>`;
+  $$('.un').forEach(e=>e.addEventListener('click',()=>ficha(e.dataset.u)));if(innerWidth<=860&&innerHeight>innerWidth)requestAnimationFrame(()=>{B.scrollLeft=(B.scrollWidth-B.clientWidth)*0.35});
+ }else{
+  const cnt={};UNITS.filter(u=>u.piso===p).forEach(u=>cnt[u.est]=(cnt[u.est]||0)+1);
+  B.innerHTML=`<div class="note glass">Este piso tiene <b>${totPiso(p)} unidades</b> (${cnt.disponible||0} disponibles en esta demo). Con la planta del piso, cada departamento queda marcado acá con su estado en vivo, como en <a href="${DATA.ejemploPlanta}" target="_blank" rel="noopener">este showroom</a>.</div><div id="tgrid">${Object.entries(DATA.tipologias).map(([k,t])=>`<button class="tc glass" data-t="${k}"><div class="im" style="background-image:url(${t.img})"></div><div class="bd"><b>${esc(t.n)}</b><p>${esc(t.desc)}</p><span class="ct">Ver tipología →</span></div></button>`).join('')}</div>`;
+  $$('.tc').forEach(e=>e.addEventListener('click',()=>fichaTipo(e.dataset.t,p)));
+ }
+ $('#fview').classList.add('on');history.replaceState(null,'','#p='+p);
+ $('#fUp').disabled=p>=PISOS[PISOS.length-1];$('#fDn').disabled=p<=PISOS[0];}
+$('#fBack').onclick=()=>{$('#fview').classList.remove('on');$$('.fl').forEach(e=>e.classList.remove('sel'));history.replaceState(null,'','#')};
+$('#fUp').onclick=()=>cur<PISOS[PISOS.length-1]&&openFloor(cur+1);$('#fDn').onclick=()=>cur>PISOS[0]&&openFloor(cur-1);
+// ---------- fichas ----------
+function modal(html){$('#mbox').innerHTML=html;$('#mod').classList.add('on');$$('#mbox [data-close]').forEach(b=>b.onclick=closeM)}
+function closeM(){$('#mod').classList.remove('on')}
+$('#mod').addEventListener('click',e=>{if(e.target.id==='mod')closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('on'))$('#lb').classList.remove('on');else if($('#mod').classList.contains('on'))closeM();else $('#fBack').click()}});
+function wa(msg){return `https://wa.me/${DATA.whatsapp}?text=${encodeURIComponent(msg)}`}
+function ficha(id){const u=UNITS.find(x=>x.id===id);if(!u)return;const t=DATA.tipologias[u.t];
+ const m=`Hola, vi el departamento ${u.id} (piso ${u.piso}, ${t.n}) de ${DATA.nombre} en el showroom y me interesa. ¿Me pasan precio y forma de pago?`;
+ modal(`<div class="mhd"><div><h3>Depto ${u.id} · ${esc(t.n)}</h3><p>Piso ${u.piso} · ${esc(DATA.nombre)}</p></div><button class="xb" data-close>×</button></div>
+ <div class="fic"><div class="pl" id="fpl"><img src="${t.img}" alt="Plano ${esc(t.n)}"></div><div>
+ <span class="badge" style="background:${COL[u.est]}22;color:${COL[u.est]}">● ${ESTN[u.est]}</span>
+ <div class="dl"><div><small>Superficie</small><b class="num">${esc(t.m2)}</b></div><div><small>Ambientes</small><b>${esc(t.amb)}</b></div><div><small>Balcón</small><b>${esc(t.bal)}</b></div><div><small>Precio</small><b>${esc(DATA.precioTxt)}</b></div></div>
+ <p style="font-size:13px;color:var(--mu);line-height:1.55">${esc(t.desc)}</p>
+ ${u.est!=='vendido'?`<a class="btn wa" href="${wa(m)}" target="_blank" rel="noopener">Me interesa · WhatsApp</a>`:`<a class="btn g" href="${wa('Hola, vi en el showroom de '+DATA.nombre+' que el '+u.id+' está vendido. ¿Tienen otro igual disponible?')}" target="_blank" rel="noopener">Consultar uno igual</a>`}
+ <button class="btn g" id="shr">Compartir este depto</button>
+ <p class="small">${esc(DATA.pagoTxt)}<br>Estados de ejemplo para la demostración. Imágenes y planos: material público de ${esc(DATA.dev)}.</p></div></div>`);
+ $('#fpl').onclick=()=>lb([{img:t.img,n:'Plano · '+t.n}],0);
+ $('#shr').onclick=()=>share(`${location.origin}${location.pathname}#u=${u.id}`,`Depto ${u.id} de ${DATA.nombre}`);
+ history.replaceState(null,'','#u='+u.id)}
+function fichaTipo(k,p){const t=DATA.tipologias[k];const m=`Hola, vi ${t.n} de ${DATA.nombre}${p?' en el piso '+p:''} en el showroom y me interesa. ¿Qué unidades tienen disponibles y a qué precio?`;
+ modal(`<div class="mhd"><div><h3>${esc(t.n)}</h3><p>${p?'Piso '+p+' · ':''}${esc(DATA.nombre)}</p></div><button class="xb" data-close>×</button></div>
+ <div class="fic"><div class="pl" id="fpl" style="background:#111"><img src="${t.img}" alt="${esc(t.n)}"></div><div>
+ <div class="dl"><div><small>Superficie</small><b class="num">${esc(t.m2)}</b></div><div><small>Ambientes</small><b>${esc(t.amb)}</b></div><div><small>Ideal para</small><b>${esc(t.bal)}</b></div><div><small>Precio</small><b>${esc(DATA.precioTxt)}</b></div></div>
+ <p style="font-size:13px;color:var(--mu);line-height:1.55">${esc(t.desc)}</p>
+ <a class="btn wa" href="${wa(m)}" target="_blank" rel="noopener">Me interesa · WhatsApp</a>
+ <p class="small">${esc(DATA.pagoTxt)}<br>Imágenes: material público de ${esc(DATA.dev)}.</p></div></div>`);
+ $('#fpl').onclick=()=>lb([{img:t.img,n:t.n}],0)}
+async function share(url,title){try{if(navigator.share){await navigator.share({title,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch(e){prompt('Copiá el link',url)}}
+// ---------- lightbox ----------
+let LB=[],LBi=0;
+function lb(list,i){LB=list;LBi=i;showLb();$('#lb').classList.add('on')}
+function showLb(){const it=LB[LBi];$('#lb img').src=it.img;$('#lb .cap').textContent=it.n;$('#lbP').style.display=$('#lbN').style.display=LB.length>1?'':'none'}
+$('#lbP').onclick=e=>{e.stopPropagation();LBi=(LBi-1+LB.length)%LB.length;showLb()};$('#lbN').onclick=e=>{e.stopPropagation();LBi=(LBi+1)%LB.length;showLb()};
+$('#lb').onclick=e=>{if(e.target.tagName!=='BUTTON')$('#lb').classList.remove('on')};
+// ---------- menú ----------
+const ACT={
+ amen(){modal(`<div class="mhd"><div><h3>Amenities</h3><p>${esc(DATA.nombre)}</p></div><button class="xb" data-close>×</button></div><div class="gal">${DATA.amenities.map((a,i)=>`<button data-i="${i}" style="background-image:url(${a.img})"><span>${esc(a.n)}</span></button>`).join('')}</div>`);$$('#mbox .gal button').forEach(b=>b.onclick=()=>lb(DATA.amenities,+b.dataset.i))},
+ tipos(){modal(`<div class="mhd"><div><h3>Tipologías</h3><p>${esc(DATA.nombre)}</p></div><button class="xb" data-close>×</button></div><div class="gal">${Object.entries(DATA.tipologias).map(([k,t])=>`<button data-k="${k}" style="background-image:url(${t.img});background-color:#F4F1EC;background-size:contain;background-repeat:no-repeat"><span>${esc(t.n)} · ${esc(t.m2)}</span></button>`).join('')}</div>`);$$('#mbox .gal button').forEach(b=>b.onclick=()=>fichaTipo(b.dataset.k))},
+ ubi(){modal(`<div class="mhd"><div><h3>Ubicación</h3><p>${esc(DATA.direccion)}</p></div><button class="xb" data-close>×</button></div><div class="ubi"><img src="${DATA.mapa}" alt="Mapa" id="mimg"><div><p style="font-size:14px;line-height:1.6;color:var(--mu)">${esc(DATA.ubicTxt)}</p><a class="btn p" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(DATA.mapsQ)}" target="_blank" rel="noopener">Cómo llegar · Google Maps</a><a class="btn wa" href="${wa('Hola, quiero coordinar una visita a la sala de ventas de '+DATA.nombre+'.')}" target="_blank" rel="noopener">Coordinar visita</a></div></div>`);$('#mimg').onclick=()=>lb([{img:DATA.mapa,n:'Ubicación'}],0)},
+ buscar(){const T=Object.entries(DATA.tipologias);
+  if(!DATA.planta){ACT.tipos();return}
+  modal(`<div class="mhd"><div><h3>Encontrá tu departamento</h3><p>Filtrá y te mostramos solo lo disponible.</p></div><button class="xb" data-close>×</button></div>
+  <div class="fs"><label>Tipología<select id="sT"><option value="">Todas</option>${T.map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join('')}</select></label>
+  <label>Desde el piso<select id="sP">${PISOS.map(p=>`<option>${p}</option>`).join('')}</select></label>
+  <label>Ordenar<select id="sO"><option value="alto">Piso más alto</option><option value="bajo">Piso más bajo</option><option value="m2">Más metros</option></select></label></div><div class="rs" id="sR"></div>`);
+  const run=()=>{const t=$('#sT').value,p=+$('#sP').value,o=$('#sO').value;let L=UNITS.filter(u=>u.est==='disponible'&&(!t||u.t===t)&&u.piso>=p);
+   L.sort((a,b)=>o==='bajo'?a.piso-b.piso:o==='m2'?parseFloat(DATA.tipologias[b.t].m2)-parseFloat(DATA.tipologias[a.t].m2):b.piso-a.piso);
+   $('#sR').innerHTML=`<p class="small" style="margin:0 0 4px">${L.length} disponibles con estos filtros</p>`+L.slice(0,60).map(u=>`<button class="ri" data-u="${u.id}"><b class="num">${u.id}</b><div>${esc(DATA.tipologias[u.t].n)}<br><small>Piso ${u.piso} · ${esc(DATA.tipologias[u.t].m2)}</small></div><span style="color:var(--ok);font-size:12px;font-weight:700">Ver →</span></button>`).join('');
+   $$('#sR .ri').forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.u);closeM();openFloor(u.piso);setTimeout(()=>ficha(u.id),250)})};
+  ['#sT','#sP','#sO'].forEach(s=>$(s).onchange=run);run()},
+ wa(){location.href=wa(`Hola, vi el showroom de ${DATA.nombre} y quiero más información.`)}
+};
+$$('#nav button').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
+// ---------- deep links ----------
+function route(){const m=location.hash.match(/^#(u|p)=(\d+)/);if(!m)return;if(m[1]==='p'&&PISOS.includes(+m[2]))openFloor(+m[2]);
+ if(m[1]==='u'){const u=UNITS.find(x=>x.id===m[2]);if(u){openFloor(u.piso);setTimeout(()=>ficha(u.id),300)}}}
+setTimeout(()=>{$('#intro').classList.add('out');route()},1100);
+</script>
+</body>
+</html>
