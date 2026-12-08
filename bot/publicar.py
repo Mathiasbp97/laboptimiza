@@ -50,10 +50,12 @@ def post(ig, base, p):
         urls = [base + a for a in p['archivos']] if 'archivos' in p else [f"{base}{p['carpeta']}/{i:02d}.jpg" for i in range(1, p['imagenes'] + 1)]
         hijos = []
         for u in urls:
-            h = api(f'{ig}/media', {'image_url': u, 'is_carousel_item': 'true'})
+            h = api(f'{ig}/media', {'media_type': 'VIDEO', 'video_url': u, 'is_carousel_item': 'true'} if u.endswith('.mp4') else {'image_url': u, 'is_carousel_item': 'true'})
             if 'id' not in h: return f"error en imagen {u}: {h.get('error')}"
             hijos.append(h['id'])
-        for h in hijos: esperar(h, 120)
+        for h in hijos:
+            st = esperar(h, 420)
+            if st != 'FINISHED': return f'error de procesamiento en un elemento: {st}'
         c = api(f'{ig}/media', {'media_type': 'CAROUSEL', 'children': ','.join(hijos), 'caption': p['texto']})
         if 'id' not in c: return f"error al crear carrusel: {c.get('error')}"
         esperar(c['id'], 180)
