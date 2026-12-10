@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ÆTHER by CIVIS · Showroom</title>
+<meta name="description" content="Elegí piso y unidad sobre la torre, mirá renders y planos, y consultá por WhatsApp. ÆTHER by CIVIS, Las Lomas, Asunción.">
+<meta property="og:title" content="ÆTHER by CIVIS · Showroom">
+<meta property="og:description" content="Elegí piso y unidad sobre la torre, mirá renders y planos, y consultá por WhatsApp. ÆTHER by CIVIS, Las Lomas, Asunción.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="theme-color" content="#0E0F12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+CONTEXTO
+========
+Showroom KTA Visual (versión "lite") armado como DEMO con material público de la desarrolladora.
+Un solo HTML + carpeta img/. Sin build. Todo sale del objeto DATA (abajo).
+ 1) Edificio: render real; cada piso es un polígono calibrado sobre la foto (DATA.torre: 3 aristas xL/xC/xR con y de la
+    losa superior e inferior; los pisos se interpolan linealmente en cada arista).
+ 2) Piso: si hay planta (DATA.planta) se marcan los departamentos con su estado; si no, se muestran las tipologías.
+ 3) Ficha: plano/render de la tipología, datos, WhatsApp de ventas con el depto prellenado, compartir (#u=…).
+Estados: de EJEMPLO (hash determinístico) hasta conectar la planilla/panel del cliente.
+-->
+<style>
+:root{--ac:#B0925E;--bg:#0E0F12;--pn:rgba(18,20,24,.82);--bd:rgba(255,255,255,.09);--tx:#F3F1EC;--mu:rgba(243,241,236,.62);--ok:#10B981;--am:#F59E0B;--no:#EF4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.glass{background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd)}
+#app{position:fixed;inset:0}
+/* top */
+#top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#brand{display:flex;flex-direction:column;line-height:1.05}
+#brand b{font-size:20px;font-weight:800;letter-spacing:.02em}
+#brand span{font-size:11.5px;color:var(--mu);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+#nav{margin-left:auto;display:flex;gap:6px;padding:5px;border-radius:999px}
+#nav button{padding:8px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mu);white-space:nowrap;transition:.15s}
+#nav button:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+#nav button.cta{background:var(--ac);color:#fff}
+/* hero */
+#hero{position:absolute;inset:0}
+#hsvg{width:100%;height:100%;display:block;touch-action:manipulation}
+.fl{fill:transparent;stroke:transparent;cursor:pointer;transition:fill .18s,stroke .18s}
+.fl:hover,.fl.hi{fill:color-mix(in srgb,var(--ac) 38%,transparent);stroke:#fff;stroke-width:2.5}
+.fl.sel{fill:color-mix(in srgb,var(--ac) 55%,transparent);stroke:#fff;stroke-width:3}
+#tip{position:absolute;pointer-events:none;z-index:15;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;opacity:0;transition:opacity .15s;white-space:nowrap}
+#tip small{display:block;font-weight:500;color:var(--mu);font-size:11.5px}
+/* floor list */
+#flist{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:10;width:250px;border-radius:18px;padding:8px;max-height:calc(100% - 170px);overflow:auto}
+#flist h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);padding:8px 10px 10px;font-weight:700}
+.fr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:12px;text-align:left;transition:.15s}
+.fr:hover,.fr.hi{background:rgba(255,255,255,.07)}
+.fr b{font-size:14px;min-width:56px}
+.fr .bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.fr .bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.fr span{font-size:12px;color:var(--mu);min-width:28px;text-align:right}
+/* hero card */
+#hcard{position:absolute;left:18px;bottom:62px;z-index:10;width:min(380px,calc(100% - 36px));border-radius:18px;padding:16px 18px}
+#hcard .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);font-weight:800}
+#hcard h1{font-size:26px;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em}
+#hcard p{font-size:13.5px;color:var(--mu);line-height:1.5}
+#hcard .stats{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+#hcard .st b{display:block;font-size:17px;font-weight:800}#hcard .st small{font-size:11px;color:var(--mu)}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+/* kta seal */
+#seal{position:absolute;left:18px;bottom:16px;z-index:11;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mu);text-decoration:none;padding:6px 10px;border-radius:999px}
+#seal b{color:var(--tx);letter-spacing:.08em}
+#seal svg{width:16px;height:16px}
+/* floor view */
+#fview{position:absolute;inset:0;z-index:30;background:radial-gradient(1200px 700px at 50% 40%,#1A1C21,#0B0C0F);display:none;flex-direction:column}
+#fview.on{display:flex;animation:fin .35s ease}
+@keyframes fin{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+#fhd{display:flex;align-items:center;gap:12px;padding:14px 18px;flex-wrap:wrap}
+#fhd .back{width:42px;height:42px;border-radius:12px;font-size:20px}
+#fhd h2{font-size:22px;font-weight:800}
+#fhd p{font-size:12.5px;color:var(--mu)}
+#fnav{display:flex;gap:6px;margin-left:auto}
+#fnav button{width:40px;height:40px;border-radius:12px;font-size:16px}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--mu);align-items:center;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#fbody{flex:1;min-height:0;position:relative;padding:0 18px 18px}
+#psvg{width:100%;height:100%;display:block}
+.un{cursor:pointer;transition:fill-opacity .15s,stroke-width .15s;stroke:#fff;stroke-width:0;fill-opacity:.38}
+.un:hover{fill-opacity:.6;stroke-width:3}
+.ul{pointer-events:none;font-weight:800;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:5px}
+#tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1100px;margin:0 auto;overflow:auto;height:100%;align-content:start;padding-bottom:20px}
+.tc{border-radius:16px;overflow:hidden;text-align:left;transition:.18s;display:flex;flex-direction:column}
+.tc:hover{transform:translateY(-3px);border-color:var(--ac)}
+.tc .im{aspect-ratio:4/3;background:#1d1f24 center/cover}
+.tc .bd{padding:12px 14px}
+.tc b{font-size:15px}.tc p{font-size:12.5px;color:var(--mu);margin-top:4px;line-height:1.45}
+.tc .ct{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--ok)}
+.note{font-size:12px;color:var(--mu);line-height:1.5;max-width:1100px;margin:0 auto 12px;padding:10px 14px;border-radius:12px}
+.note a{color:var(--ac)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mbox{width:min(980px,100%);max-height:calc(100% - 10px);overflow:auto;border-radius:20px;padding:20px;background:#15171B;border:1px solid var(--bd)}
+.mhd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.mhd h3{font-size:20px;font-weight:800}.mhd p{font-size:12.5px;color:var(--mu);margin-top:3px}
+.xb{margin-left:auto;width:38px;height:38px;border-radius:11px;font-size:20px;background:rgba(255,255,255,.06)}
+.fic{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.fic .pl{background:#F4F1EC;border-radius:14px;overflow:hidden;cursor:zoom-in;display:grid;place-items:center;min-height:260px}
+.fic .pl img{width:100%;display:block}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.dl div{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.dl small{display:block;font-size:11px;color:var(--mu)}.dl b{font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 14px;border-radius:13px;font-weight:700;font-size:14px;margin-top:8px;transition:.15s}
+.btn.p{background:var(--ac);color:#fff}.btn.p:hover{filter:brightness(1.08)}
+.btn.g{background:rgba(255,255,255,.06);border:1px solid var(--bd)}.btn.g:hover{background:rgba(255,255,255,.1)}
+.btn.wa{background:#1FA855;color:#fff}
+.small{font-size:11.5px;color:var(--mu);line-height:1.5;margin-top:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gal button{border-radius:14px;overflow:hidden;position:relative;aspect-ratio:4/3;background:#1d1f24 center/cover}
+.gal button span{position:absolute;left:8px;bottom:8px;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.6)}
+#lb{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:16px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:12px;background:#F4F1EC}
+#lb .cap{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.6)}
+#lb .ar{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);font-size:22px}
+.fs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fs label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px}
+.fs select{padding:10px;border-radius:11px;background:#1d1f24;color:var(--tx);border:1px solid var(--bd);font:inherit}
+.rs{display:flex;flex-direction:column;gap:6px}
+.ri{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);text-align:left;transition:.15s}
+.ri:hover{border-color:var(--ac);background:rgba(255,255,255,.03)}
+.ri b{min-width:54px}.ri div{flex:1;font-size:13px}.ri small{color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:90;padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#intro{position:fixed;inset:0;z-index:100;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .7s}
+#intro b{font-size:clamp(30px,6vw,56px);font-weight:800;letter-spacing:.04em}
+#intro span{font-size:13px;color:var(--mu);letter-spacing:.2em;text-transform:uppercase}
+#intro.out{opacity:0;pointer-events:none}
+.ubi{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.ubi img{width:100%;border-radius:14px;cursor:zoom-in;background:#F4F1EC}
+@media (max-width:860px){
+ #nav{position:fixed;left:10px;right:10px;bottom:10px;top:auto;margin:0;justify-content:space-between;z-index:25;overflow:auto}
+ #nav button{padding:9px 10px;font-size:12px}
+ #top{padding:12px 14px}#brand b{font-size:17px}
+ #flist{right:auto;left:10px;top:auto;bottom:72px;transform:none;width:calc(100% - 20px);max-height:none;padding:6px;display:flex;gap:6px;overflow-x:auto;border-radius:16px}
+ #flist h3{display:none}
+ .fr{flex-direction:column;align-items:flex-start;gap:4px;min-width:74px;padding:8px}
+ .fr b{min-width:0;font-size:13px}.fr .bar{width:100%;flex:none}.fr span{text-align:left}
+ #hcard{display:none}#hint{bottom:auto;top:62px;font-size:12px}
+ #seal{left:auto;right:10px;bottom:auto;top:58px;display:none}
+ .fic,.ubi{grid-template-columns:1fr}
+ .mbox{padding:16px}
+ #fhd{padding:12px 12px 8px}#fhd h2{font-size:19px}#fbody{padding:0 10px 76px}
+}
+
+@media (orientation:landscape) and (max-height:520px){
+ #hcard{display:none}#hint{display:none}
+ #flist{display:block;left:auto;right:10px;top:56px;bottom:auto;transform:none;max-height:calc(100% - 66px);width:190px;overflow:auto}
+ #flist .fr{flex-direction:row;align-items:center;min-width:0;padding:6px 8px}#flist .fr .bar{flex:1;width:auto}
+ #nav button{padding:7px 9px}
+ #nav{bottom:auto;top:8px;left:auto;right:10px;position:absolute}
+ #top{padding:8px 12px}#seal{display:none}
+ #fhd{padding:6px 12px}#fbody{padding:0 10px 8px}
+}
+
+.fr .zl{font-size:11px;color:var(--mu);flex:0 0 74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.fr.am b{color:var(--ac)}.fr.am .zl{flex:1}
+.fr b{min-width:58px}
+#fbody.pl{overflow:auto}
+.pw{display:grid;grid-template-columns:1fr 300px;gap:16px;height:100%;max-width:1250px;margin:0 auto}
+.pw #psvg{width:100%;height:100%;min-height:0}
+.st{fill:rgba(243,241,236,.55);font-size:17px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.core{fill:#2A2C31;stroke:rgba(255,255,255,.18)}.ct{fill:rgba(243,241,236,.75);font-size:14px;font-weight:700;letter-spacing:.12em}
+.ug{cursor:pointer}.ug .un{stroke:#0E0F12;stroke-width:5;fill-opacity:.42;transition:fill-opacity .15s}.ug:hover .un{fill-opacity:.7}
+.ul2{pointer-events:none;fill:rgba(255,255,255,.85);font-weight:600;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px}
+.pside{border-radius:16px;padding:14px;overflow:auto;align-self:start;max-height:100%}
+.pside>b{font-size:16px}.pside>p{font-size:12.5px;color:var(--mu);line-height:1.5;margin:4px 0 10px}
+.tmini{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px;border-radius:12px;border:1px solid var(--bd);margin-bottom:7px;transition:.15s}
+.tmini:hover{border-color:var(--ac)}.tmini img{width:64px;height:46px;object-fit:cover;border-radius:8px}.tmini b{font-size:13px;display:block}.tmini small{font-size:11.5px;color:var(--mu)}
+.amv{max-width:1150px;margin:0 auto;height:100%;overflow:auto;padding-bottom:20px}
+.amv h4,.gh{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:16px 2px 8px;font-weight:700}
+.amh{border-radius:16px;min-height:220px;background:center/cover;display:flex;align-items:flex-end;position:relative;overflow:hidden}
+.amh>div{position:relative;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.75));width:100%}.amh small{color:var(--ac);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:11px}.amh b{display:block;font-size:22px}.amh p{font-size:13px;color:rgba(255,255,255,.8)}
+.fg .pl{background:#111!important;min-height:300px}.fg .pl img{max-height:56vh;object-fit:cover}.fg .pl.isplan{background:#F4F1EC!important}.fg .pl.isplan img{object-fit:contain}
+.th{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.th button{flex:0 0 74px;height:52px;border-radius:9px;background:#1d1f24 center/cover;border:2px solid transparent;position:relative;opacity:.75;transition:.15s}
+.th button.on,.th button:hover{border-color:var(--ac);opacity:1}
+.th .plb{background-color:#F4F1EC;background-size:contain;background-repeat:no-repeat}.th .plb span{position:absolute;left:3px;right:3px;bottom:2px;font-size:9.5px;font-weight:800;color:#222;background:rgba(244,241,236,.85);border-radius:5px;white-space:nowrap;overflow:hidden}
+a.btn{color:inherit}a.btn.wa,a.btn.p{color:#fff}
+.inc{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.inc li{font-size:12px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--bd)}
+.zl2{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}
+#cimg{max-height:62vh;object-fit:contain}
+@media (max-width:860px){.pw{grid-template-columns:1fr;height:auto}.pw #psvg{height:min(62vh,440px)}.pside{max-height:none}.fr .zl{flex:none;width:100%}#fbody.pl{padding-bottom:84px}}
+@media (orientation:landscape) and (max-height:520px){.pw{grid-template-columns:1fr 240px;height:100%}.pw #psvg{height:100%}#flist .fr .zl{display:none}}
+</style>
+</head>
+<body>
+<div id="intro"><b id="iT"></b><span id="iS"></span></div>
+<div id="app">
+ <div id="hero"><svg id="hsvg" preserveAspectRatio="xMidYMid slice"><image id="himg" x="0" y="0"/><g id="floors"></g></svg></div>
+ <div id="top"><div id="brand"><b id="bT"></b><span id="bS"></span></div>
+  <div id="nav" class="glass">
+   <button data-a="buscar">Buscar</button><button data-a="niveles">Niveles</button><button data-a="tipos">Tipologías</button><button data-a="amen">Amenities</button><button data-a="r360">360°</button><button data-a="ubi">Ubicación</button><button data-a="wa" class="cta">Consultar</button>
+  </div></div>
+ <div id="flist" class="glass"><h3>Elegí tu piso</h3><div id="frows" style="display:contents"></div></div>
+ <div id="hcard" class="glass"><div class="k" id="hK"></div><h1 id="hT"></h1><p id="hP"></p><div class="stats" id="hSt"></div></div>
+ <div id="hint" class="glass">Tocá un piso de la torre · 50 niveles</div>
+ <a id="seal" class="glass" href="https://ktavisual.pages.dev" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/></svg><span>Showroom por <b>KTA VISUAL</b></span></a>
+ <div id="tip" class="glass"></div>
+ <section id="fview">
+  <div id="fhd"><button class="back glass" id="fBack" aria-label="Volver">←</button><div><h2 id="fT"></h2><p id="fP"></p></div>
+   <div class="leg" id="leg"></div>
+   <div id="fnav"><button class="glass" id="fUp" aria-label="Piso de arriba">▲</button><button class="glass" id="fDn" aria-label="Piso de abajo">▼</button></div></div>
+  <div id="fbody"></div>
+ </section>
+</div>
+<div class="modal" id="mod"><div class="mbox" id="mbox"></div></div>
+<div id="lb"><button class="ar" id="lbP" style="left:14px">‹</button><img alt=""><button class="ar" id="lbN" style="right:14px">›</button><div class="cap"></div></div>
+<div id="toast" class="glass"></div>
+<script>
+const DATA = {"nombre": "ÆTHER", "by": "by CIVIS", "dev": "Civis", "kicker": "En obra · Las Lomas, Asunción", "acento": "#B0925E", "seed": "aether1", "vend": 0.08, "vence": "2026-12-31", "descripcion": "Torre de 50 niveles sobre Molas López y Campos Cervera: monoambientes, 1 y 2 habitaciones, lock off, penthouses y super penthouses, con más de 2.250 m² de amenities.", "stats": [["50", "niveles"], ["239", "unidades"], ["+2.250 m²", "de amenities"]], "hero": {"img": "img/fachada.jpg", "w": 3750, "h": 1816, "focus": [1000, 120, 1500, 1500]}, "torre": {"aristas": [[1170, 390, 1232], [1249, 390, 1232], [1328, 390, 1232]]}, "pisos": 43, "pisoDesde": 8, "zonas": [{"desde": 8, "hasta": 15, "nombre": "Monoambientes y 1 habitación con balcón", "corto": "Mono · 1H", "desc": "8 unidades por piso alrededor del núcleo: 4 monoambientes a los costados y 4 de 1 habitación con balcón.", "units": [{"n": "H", "q": "H", "t": "1HB"}, {"n": "A", "q": "A", "t": "1HB"}, {"n": "B", "q": "B", "t": "MO"}, {"n": "C", "q": "C", "t": "MO"}, {"n": "D", "q": "D", "t": "1HB"}, {"n": "E", "q": "E", "t": "1HB"}, {"n": "F", "q": "F", "t": "MO"}, {"n": "G", "q": "G", "t": "MO"}]}, {"desde": 16, "hasta": 30, "nombre": "Monoambientes y 1 habitación", "corto": "Mono · 1H", "desc": "8 unidades por piso: 4 monoambientes y 4 de 1 habitación.", "units": [{"n": "H", "q": "H", "t": "1H"}, {"n": "A", "q": "A", "t": "1H"}, {"n": "B", "q": "B", "t": "MO"}, {"n": "C", "q": "C", "t": "MO"}, {"n": "D", "q": "D", "t": "1H"}, {"n": "E", "q": "E", "t": "1H"}, {"n": "F", "q": "F", "t": "MO"}, {"n": "G", "q": "G", "t": "MO"}]}, {"desde": 31, "hasta": 31, "amen": true, "nombre": "Nivel de amenities", "corto": "Amenities"}, {"desde": 32, "hasta": 37, "nombre": "Lock off", "corto": "Lock off", "desc": "4 unidades lock off por piso, una en cada esquina de la torre.", "units": [{"n": "L", "q": "TL", "t": "LO1"}, {"n": "I", "q": "TR", "t": "LO1"}, {"n": "K", "q": "BL", "t": "LO2"}, {"n": "J", "q": "BR", "t": "LO2"}]}, {"desde": 38, "hasta": 43, "nombre": "2 habitaciones", "corto": "2 hab.", "desc": "4 departamentos de 2 habitaciones por piso, uno en cada esquina.", "units": [{"n": "P", "q": "TL", "t": "2H1"}, {"n": "M", "q": "TR", "t": "2H1"}, {"n": "O", "q": "BL", "t": "2H2"}, {"n": "N", "q": "BR", "t": "2H2"}]}, {"desde": 44, "hasta": 47, "dup": true, "nombre": "Penthouses dúplex", "corto": "Penthouse", "desc": "4 penthouses dúplex por cada dos niveles, con estar en doble altura.", "units": [{"n": "T", "q": "TL", "t": "PH"}, {"n": "Q", "q": "TR", "t": "PH"}, {"n": "S", "q": "BL", "t": "PH"}, {"n": "R", "q": "BR", "t": "PH"}]}, {"desde": 48, "hasta": 49, "dup": true, "nombre": "Super Penthouses", "corto": "Super PH", "desc": "2 super penthouses dúplex: medio piso cada uno, en lo más alto de la torre.", "units": [{"n": "U", "q": "TOP", "t": "SPH1"}, {"n": "V", "q": "BOT", "t": "SPH2"}]}, {"desde": 50, "hasta": 50, "amen": true, "nombre": "Amenities en altura", "corto": "Amenities"}], "calles": ["Avda. Dr. Molas López", "Campos Cervera"], "tipologias": {"MO": {"n": "Monoambiente", "sig": "MONO", "m2": "34,35 m²", "cant": "89", "amb": "Monoambiente", "ubic": "Niveles 8 al 30", "incluye": ["Dormitorio", "Estar", "Cocina - comedor", "Baño"], "renders": [{"img": "img/mono-1.jpg", "n": "Monoambiente"}, {"img": "img/mono-2.jpg", "n": "Estar - dormitorio"}], "planos": [{"img": "img/pl-mono.jpg", "n": "Plano"}]}, "1HB": {"n": "1 habitación con balcón", "sig": "1H", "m2": "46,45 m²", "cant": "92 (1 hab.)", "amb": "1 dormitorio + estar", "ubic": "Niveles 8 al 15", "incluye": ["Dormitorio", "Estar", "Cocina - comedor", "Baño", "Balcón"], "agotado": true, "renders": [{"img": "img/1h-1.jpg", "n": "Estar - comedor"}, {"img": "img/1h-3.jpg", "n": "Cocina"}, {"img": "img/1h-4.jpg", "n": "Estar"}, {"img": "img/1h-5.jpg", "n": "Dormitorio"}, {"img": "img/1h-2.jpg", "n": "Detalle"}], "planos": [{"img": "img/pl-1hb.jpg", "n": "Plano"}]}, "1H": {"n": "1 habitación", "sig": "1H", "m2": "46,45 m²", "cant": "92 (1 hab.)", "amb": "1 dormitorio + estar", "ubic": "Niveles 16 al 30", "incluye": ["Dormitorio", "Estar", "Cocina - comedor", "Baño"], "renders": [{"img": "img/1h-1.jpg", "n": "Estar - comedor"}, {"img": "img/1h-3.jpg", "n": "Cocina"}, {"img": "img/1h-4.jpg", "n": "Estar"}, {"img": "img/1h-5.jpg", "n": "Dormitorio"}, {"img": "img/1h-2.jpg", "n": "Detalle"}], "planos": [{"img": "img/pl-1h.jpg", "n": "Plano"}]}, "LO1": {"n": "Lock off I", "sig": "LO", "m2": "84,60 m²", "cant": "24 (lock off)", "amb": "2 dormitorios", "ubic": "Niveles 32 al 37", "incluye": ["Dormitorio principal", "Dormitorio secundario", "Estar - comedor", "Cocina", "2 baños"], "renders": [{"img": "img/lo-1.jpg", "n": "Dormitorio"}], "planos": [{"img": "img/pl-lo.jpg", "n": "Plano"}]}, "LO2": {"n": "Lock off II", "sig": "LO", "m2": "85,90 m²", "cant": "24 (lock off)", "amb": "2 dormitorios", "ubic": "Niveles 32 al 37", "incluye": ["Dormitorio principal", "Dormitorio secundario", "Estar - comedor", "Cocina", "2 baños"], "renders": [{"img": "img/lo-1.jpg", "n": "Dormitorio"}], "planos": [{"img": "img/pl-lo.jpg", "n": "Plano"}]}, "2H1": {"n": "2 habitaciones I", "sig": "2H", "m2": "84,60 m²", "cant": "24 (2 hab.)", "amb": "2 dormitorios + estar", "ubic": "Niveles 38 al 43", "incluye": ["Dormitorio principal", "Dormitorio secundario", "Estar - comedor", "Cocina", "2 baños", "Lavadero"], "renders": [{"img": "img/2h-1.jpg", "n": "Estar - comedor"}, {"img": "img/2h-2.jpg", "n": "Dormitorio secundario"}], "planos": [{"img": "img/pl-2h.jpg", "n": "Plano"}]}, "2H2": {"n": "2 habitaciones II", "sig": "2H", "m2": "85,90 m²", "cant": "24 (2 hab.)", "amb": "2 dormitorios + estar", "ubic": "Niveles 38 al 43", "incluye": ["Dormitorio principal", "Dormitorio secundario", "Estar - comedor", "Cocina", "2 baños", "Lavadero"], "renders": [{"img": "img/2h-1.jpg", "n": "Estar - comedor"}, {"img": "img/2h-2.jpg", "n": "Dormitorio secundario"}], "planos": [{"img": "img/pl-2h.jpg", "n": "Plano"}]}, "PH": {"n": "Penthouse dúplex", "sig": "PH", "m2": "152,70 m²", "cant": "8", "amb": "Dúplex · 2 dormitorios + servicio", "ubic": "Niveles 44 al 47", "incluye": ["Master suite con vestidor", "1 dormitorio secundario", "Estar", "Comedor", "Cocina", "Lavadero", "Dormitorio de servicio", "Amenities propios"], "renders": [{"img": "img/ph-1.jpg", "n": "Estar en doble altura"}, {"img": "img/ph-2.jpg", "n": "Estar"}, {"img": "img/ph-3.jpg", "n": "Master suite"}], "planos": [{"img": "img/pl-ph-pb.jpg", "n": "Planta baja"}, {"img": "img/pl-ph-pa.jpg", "n": "Planta alta"}]}, "SPH1": {"n": "Super Penthouse I", "sig": "SPH", "m2": "286,10 m²", "cant": "2", "amb": "Dúplex · 3 suites + servicio", "ubic": "Niveles 48 y 49", "incluye": ["Master suite con vestidor y jacuzzi", "2 dormitorios en suite", "Estar social", "Comedor", "Bar", "Cocina", "Lavadero", "Estudio", "Área de servicio con acceso independiente"], "renders": [{"img": "img/sph-1.jpg", "n": "Estar en doble altura"}, {"img": "img/sph-2.jpg", "n": "Estar"}, {"img": "img/sph-3.jpg", "n": "Comedor y bar"}], "planos": [{"img": "img/pl-sph-pb.jpg", "n": "Planta baja"}, {"img": "img/pl-sph-pa.jpg", "n": "Planta alta"}]}, "SPH2": {"n": "Super Penthouse II", "sig": "SPH", "m2": "288,45 m²", "cant": "2", "amb": "Dúplex · 3 suites + servicio", "ubic": "Niveles 48 y 49", "incluye": ["Master suite con vestidor y jacuzzi", "2 dormitorios en suite", "Estar social", "Comedor", "Bar", "Cocina", "Lavadero", "Estudio", "Área de servicio con acceso independiente"], "renders": [{"img": "img/sph-1.jpg", "n": "Estar en doble altura"}, {"img": "img/sph-2.jpg", "n": "Estar"}, {"img": "img/sph-3.jpg", "n": "Comedor y bar"}], "planos": [{"img": "img/pl-sph-pb.jpg", "n": "Planta baja"}, {"img": "img/pl-sph-pa.jpg", "n": "Planta alta"}]}}, "amenGrupos": [{"k": "green", "n": "Green zone", "items": [{"n": "Piscina", "img": "img/am-pileta.jpg"}, {"n": "Bar de piscina", "img": "img/am-barra.jpg"}, {"n": "Área zen", "img": "img/am-zen.jpg"}, {"n": "Gimnasio exterior", "img": "img/am-gymext.jpg"}, {"n": "Juegos al aire libre", "img": "img/am-ping.jpg"}]}, {"k": "well", "n": "Wellness", "items": [{"n": "Spa con jacuzzi", "img": "img/am-spa.jpg"}, {"n": "Gimnasio", "img": "img/am-gym.jpg"}, {"n": "Wellness", "img": "img/am-wellness.jpg"}, {"n": "Peluquería", "img": "img/am-pelu.jpg"}]}, {"k": "ent", "n": "Entretenimiento", "items": [{"n": "Cine", "img": "img/am-cine.jpg"}, {"n": "Sala de niños", "img": "img/am-kids.jpg"}, {"n": "Sala para adolescentes", "img": "img/am-teen.jpg"}, {"n": "Club House", "img": "img/am-club.jpg"}, {"n": "Club House · golf", "img": "img/am-golf.jpg"}]}, {"k": "work", "n": "Working station", "items": [{"n": "Business center", "img": "img/am-work.jpg"}, {"n": "Live studio", "img": "img/am-live.jpg"}]}, {"k": "social", "n": "Refugio social y servicios", "items": [{"n": "Restaurante", "img": "img/am-resto.jpg"}, {"n": "Refugio social", "img": "img/am-social.jpg"}, {"n": "Lounge", "img": "img/am-den.jpg"}, {"n": "Terraza en altura", "img": "img/am-sky.jpg"}, {"n": "Lobby", "img": "img/am-lobby.jpg"}]}], "amenTxt": "Más de 2.250 m² en los niveles 7, 31 y 50", "corte": "img/corte.jpg", "tour360": "https://aether360.civis.com.py/", "creditos": "Imágenes, plantas y datos: material público de Civis (web y brochure). Plantas por piso redibujadas en forma esquemática por KTA Visual.", "whatsapp": "595992286661", "precioTxt": "Consultar", "pagoTxt": "Precios y forma de pago: consultar con el equipo comercial de Civis.", "mapa": "img/mapa.jpg", "direccion": "Avda. Dr. Molas López esq. Campos Cervera · Las Lomas, Asunción", "mapsQ": "Molas López y Campos Cervera, Asunción, Paraguay", "ubicTxt": "En Las Lomas, en el eje corporativo de Asunción: cerca del World Trade Center, Paseo La Galería y Shopping del Sol, y a unos 10 minutos del aeropuerto."};
+// Vencimiento: pasada la fecha (o con DATA.activa=false) la demo se apaga y no muestra nada del proyecto.
+if(DATA.activa===false||(DATA.vence&&Date.now()>new Date(DATA.vence+'T23:59:59-03:00').getTime())){document.documentElement.innerHTML='<head><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo finalizada</title></head><body style="margin:0;height:100vh;display:grid;place-items:center;background:#0E0F12;color:#F3F1EC;font-family:system-ui,sans-serif;text-align:center;padding:24px"><div><p style="font-size:13px;letter-spacing:.2em;opacity:.6;text-transform:uppercase">KTA Visual</p><h1 style="font-size:24px;margin:10px 0">Esta demo ya no está disponible</h1><p style="opacity:.7">Si te interesa verla, escribinos a <a style="color:#F3F1EC" href="https://instagram.com/ktavisual">@ktavisual</a>.</p></div></body>';throw 'demo vencida'}
+// ======================================================================
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={disponible:'#10B981',reservado:'#F59E0B',vendido:'#EF4444'};
+const ESTN={disponible:'Disponible',reservado:'Reservado',vendido:'Vendido'};
+document.documentElement.style.setProperty('--ac',DATA.acento);
+document.title=DATA.nombre+' · Showroom';
+$('#iT').textContent=$('#bT').textContent=DATA.nombre; $('#iS').textContent=$('#bS').textContent=DATA.by;
+$('#hK').textContent=DATA.kicker; $('#hT').textContent=DATA.nombre; $('#hP').textContent=DATA.descripcion;
+$('#hSt').innerHTML=DATA.stats.map(s=>`<div class="st"><b class="num">${esc(s[0])}</b><small>${esc(s[1])}</small></div>`).join('');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+// ---------- estados de ejemplo (determinístico) ----------
+function h(s){let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}x^=x>>>16;x=Math.imul(x,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return (x>>>0)/4294967295}
+function estado(id,piso,t){if(t&&DATA.tipologias[t]&&DATA.tipologias[t].agotado)return 'vendido';const r=h(DATA.seed+id);const top=(piso-DATA.pisoDesde)/DATA.pisos;const v=(DATA.vend||0.1)+0.18*(1-top), rs=0.12;return r<v?'vendido':r<v+rs?'reservado':'disponible'}
+const PISOS=[...Array(DATA.pisos)].map((_,i)=>DATA.pisoDesde+i);
+const UNITS=[];
+// Zonas del edificio (corte esquemático del brochure). Dúplex: la unidad se identifica por su nivel inferior.
+const ZONA=p=>DATA.zonas.find(z=>p>=z.desde&&p<=z.hasta);
+const baseP=p=>{const z=ZONA(p);return z&&z.dup?z.desde+2*Math.floor((p-z.desde)/2):p};
+PISOS.forEach(p=>{const z=ZONA(p);if(!z||!z.units||baseP(p)!==p)return;z.units.forEach(u=>{const id=p+u.n;UNITS.push({id,piso:p,n:u.n,t:u.t,q:u.q,est:estado(id,p,u.t)})})});
+const enPiso=p=>UNITS.filter(u=>u.piso===baseP(p));
+const libres=p=>enPiso(p).filter(u=>u.est==='disponible').length;
+const totPiso=p=>enPiso(p).length;
+const esAmen=p=>{const z=ZONA(p);return z&&z.amen};
+// ---------- hero ----------
+const R=DATA.hero, T=DATA.torre;
+$('#himg').setAttribute('href',R.img);$('#himg').setAttribute('width',R.w);$('#himg').setAttribute('height',R.h);
+function vb(){const W=innerWidth,H=innerHeight,ar=W/H;let [x0,y0,x1,y1]=R.focus;if(W>H&&W>=600)x1+=(x1-x0)*(W>=1000?0.3:0.32);let w=x1-x0,hh=y1-y0;
+ // amplía el foco para cubrir la pantalla manteniendo el edificio entero, dentro de la imagen
+ if(w/hh<ar){const nw=hh*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-hh)/2;hh=nh}
+ if(w>R.w){const k=R.w/w;w=R.w;hh*=k}if(hh>R.h){const k=R.h/hh;hh=R.h;w*=k}
+ x0=Math.max(0,Math.min(R.w-w,x0));y0=Math.max(0,Math.min(R.h-hh,y0));
+ if(W<=860&&H>W){y0=Math.max(0,Math.min(R.h-hh,y0+hh*0.06))}
+ $('#hsvg').setAttribute('viewBox',`${x0} ${y0} ${w} ${hh}`)}
+addEventListener('resize',vb);vb();
+const edge=(e,i)=>e[1]+(e[2]-e[1])*i/DATA.pisos; // y en la arista para la losa i (0 = arriba)
+function floorPoly(p){const k=p-DATA.pisoDesde; const it=DATA.pisos-1-k, ib=it+1; // índices de losa
+ const pts=[]; T.aristas.forEach(e=>pts.push([e[0],edge(e,it)])); [...T.aristas].reverse().forEach(e=>pts.push([e[0],edge(e,ib)]));
+ return pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}
+$('#floors').innerHTML=PISOS.map(p=>`<polygon class="fl" data-p="${p}" points="${floorPoly(p)}"/>`).join('');
+$('#frows').innerHTML=[...PISOS].reverse().map(p=>{const z=ZONA(p);if(z.amen)return `<button class="fr am" data-p="${p}"><b>Nivel ${p}</b><span class="zl">${esc(z.corto)}</span></button>`;const l=libres(p),t=totPiso(p);return `<button class="fr" data-p="${p}"><b>Piso ${p}</b><span class="zl">${esc(z.corto)}${z.dup?(p===baseP(p)?' · PB':' · PA'):''}</span><span class="bar"><i style="width:${Math.round(100*l/t)}%"></i></span><span class="num">${l}</span></button>`}).join('');
+function hi(p,on){$$(`.fl[data-p="${p}"],.fr[data-p="${p}"]`).forEach(e=>e.classList.toggle('hi',on))}
+$$('.fl').forEach(el=>{const p=+el.dataset.p;
+ el.addEventListener('mouseenter',()=>{hi(p,1);const t=$('#tip');t.innerHTML=esAmen(p)?`Nivel ${p} · Amenities<small>${esc(ZONA(p).nombre)}</small>`:`Piso ${p} · ${esc(ZONA(p).nombre)}<small>${libres(p)} de ${totPiso(p)} disponibles</small>`;t.style.opacity=1});
+ el.addEventListener('mousemove',e=>{const t=$('#tip');t.style.left=(e.clientX+16)+'px';t.style.top=(e.clientY+12)+'px'});
+ el.addEventListener('mouseleave',()=>{hi(p,0);$('#tip').style.opacity=0});
+ el.addEventListener('click',()=>openFloor(p))});
+$$('.fr').forEach(el=>{const p=+el.dataset.p;el.addEventListener('mouseenter',()=>hi(p,1));el.addEventListener('mouseleave',()=>hi(p,0));el.addEventListener('click',()=>openFloor(p))});
+// ---------- piso ----------
+let cur=null;
+$('#leg').innerHTML=Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${ESTN[k]}</span>`).join('')+`<span style="opacity:.7">· estados de ejemplo</span>`;
+// Planta esquemática (redibujada del plano clave del brochure): cruz alrededor del núcleo de ascensores.
+const KP={core:[410,290,180,180],
+ q:{H:[[330,40],[500,40],[500,290],[330,290]],A:[[500,40],[670,40],[670,290],[500,290]],
+  B:[[670,210],[860,210],[860,380],[590,380],[590,290],[670,290]],C:[[590,380],[860,380],[860,550],[670,550],[670,470],[590,470]],
+  D:[[500,470],[670,470],[670,720],[500,720]],E:[[330,470],[500,470],[500,720],[330,720]],
+  F:[[140,380],[410,380],[410,470],[330,470],[330,550],[140,550]],G:[[140,210],[330,210],[330,290],[410,290],[410,380],[140,380]],
+  TL:[[330,40],[500,40],[500,290],[410,290],[410,380],[140,380],[140,210],[330,210]],TR:[[500,40],[670,40],[670,210],[860,210],[860,380],[590,380],[590,290],[500,290]],
+  BL:[[140,380],[410,380],[410,470],[500,470],[500,720],[330,720],[330,550],[140,550]],BR:[[590,380],[860,380],[860,550],[670,550],[670,720],[500,720],[500,470],[590,470]],
+  TOP:[[330,40],[670,40],[670,210],[860,210],[860,380],[590,380],[590,290],[410,290],[410,380],[140,380],[140,210],[330,210]],
+  BOT:[[140,380],[410,380],[410,470],[590,470],[590,380],[860,380],[860,550],[670,550],[670,720],[330,720],[330,550],[140,550]]}};
+const cen=pts=>{let x=0,y=0;pts.forEach(q=>{x+=q[0];y+=q[1]});return [x/pts.length,y/pts.length]};
+function plantaSVG(p){const us=enPiso(p);
+ const poly=us.map(u=>{const pts=KP.q[u.q];const c=u.lbl||cen(pts);const t=DATA.tipologias[u.t];
+  return `<g class="ug" data-u="${u.id}"><polygon class="un" points="${pts.map(q=>q.join(',')).join(' ')}" fill="${COL[u.est]}"/><text class="ul" x="${c[0]}" y="${c[1]-8}" text-anchor="middle" font-size="26">${esc(t.sig)} ${u.n}</text><text class="ul2" x="${c[0]}" y="${c[1]+24}" text-anchor="middle" font-size="17">${esc(t.m2)}</text></g>`}).join('');
+ const [cx,cy,cw,ch]=KP.core;
+ return `<svg id="psvg" viewBox="60 0 880 770" preserveAspectRatio="xMidYMid meet"><text x="500" y="24" text-anchor="middle" class="st">${esc(DATA.calles[0])}</text><text x="102" y="380" text-anchor="middle" class="st" transform="rotate(-90 102 380)">${esc(DATA.calles[1])}</text>${poly}<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="10" class="core"/><text x="500" y="372" text-anchor="middle" class="ct">ASCENSORES</text><text x="500" y="398" text-anchor="middle" class="ct" style="font-size:12px;opacity:.7">CIRCULACIÓN VERTICAL</text></svg>`}
+function openFloor(p){cur=p;$('#tip').style.opacity=0;$$('.fl').forEach(e=>e.classList.toggle('sel',+e.dataset.p===p));
+ const z=ZONA(p);const B=$('#fbody');B.classList.remove('pl');
+ if(z.amen){$('#fT').textContent='Nivel '+p+' · Amenities';$('#fP').textContent=z.nombre;$('#leg').style.visibility='hidden';
+  const G=DATA.amenGrupos.filter(g=>!z.grupos||z.grupos.includes(g.k));
+  B.innerHTML=`<div class="amv">${z.img?`<div class="amh" style="background-image:url(${z.img})"><div><small>Nivel ${p}</small><b>${esc(z.nombre)}</b><p>${esc(z.desc||'')}</p></div></div>`:''}${G.map(g=>`<h4>${esc(g.n)}</h4><div class="gal">${g.items.map((a,i)=>`<button data-g="${g.k}" data-i="${i}" style="background-image:url(${a.img})"><span>${esc(a.n)}</span></button>`).join('')}</div>`).join('')}<p class="small" style="text-align:center">La distribución exacta de cada amenity por nivel se carga con el material del proyecto.</p></div>`;
+  $$('#fbody .gal button').forEach(b=>b.onclick=()=>{const g=DATA.amenGrupos.find(x=>x.k===b.dataset.g);lb(g.items,+b.dataset.i)});
+ }else{$('#leg').style.visibility='';const dupTxt=z.dup?(p===baseP(p)?' · planta baja del dúplex':' · planta alta del dúplex'):'';
+  $('#fT').textContent='Piso '+p; $('#fP').textContent=`${z.nombre}${dupTxt} · ${libres(p)} de ${totPiso(p)} disponibles`;
+  B.classList.add('pl');B.innerHTML=`<div class="pw">${plantaSVG(p)}<aside class="pside glass"><b>${esc(z.nombre)}</b><p>${esc(z.desc)}</p>${[...new Set(enPiso(p).map(u=>u.t))].map(k=>{const t=DATA.tipologias[k];return `<button class="tmini" data-t="${k}"><img src="${t.renders[0].img}" alt=""><div><b>${esc(t.n)}</b><small>${esc(t.m2)}${t.agotado?' · Agotado':''}</small></div></button>`}).join('')}<p class="small">Planta esquemática según el brochure de ${esc(DATA.dev)}. Tocá una unidad.</p></aside></div>`;
+  $$('#fbody .ug').forEach(e=>e.addEventListener('click',()=>ficha(e.dataset.u)));
+  $$('#fbody .tmini').forEach(e=>e.addEventListener('click',()=>fichaTipo(e.dataset.t,p)));
+ }
+ $('#fview').classList.add('on');history.replaceState(null,'','#p='+p);
+ $('#fUp').disabled=p>=PISOS[PISOS.length-1];$('#fDn').disabled=p<=PISOS[0];}
+$('#fBack').onclick=()=>{$('#fview').classList.remove('on');$$('.fl').forEach(e=>e.classList.remove('sel'));history.replaceState(null,'','#')};
+$('#fUp').onclick=()=>cur<PISOS[PISOS.length-1]&&openFloor(cur+1);$('#fDn').onclick=()=>cur>PISOS[0]&&openFloor(cur-1);
+// ---------- fichas ----------
+function modal(html){$('#mbox').innerHTML=html;$('#mod').classList.add('on');$$('#mbox [data-close]').forEach(b=>b.onclick=closeM)}
+function closeM(){$('#mod').classList.remove('on')}
+$('#mod').addEventListener('click',e=>{if(e.target.id==='mod')closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('on'))$('#lb').classList.remove('on');else if($('#mod').classList.contains('on'))closeM();else $('#fBack').click()}});
+function wa(msg){return `https://wa.me/${DATA.whatsapp}?text=${encodeURIComponent(msg)}`}
+function galeria(t){return `<div class="fg"><div class="pl" id="fpl"><img id="fimg" src="${t.renders[0].img}" alt="${esc(t.n)}"></div><div class="th">${t.renders.map((r,i)=>`<button data-r="${i}" class="${i?'':'on'}" style="background-image:url(${r.img})" title="${esc(r.n)}"></button>`).join('')}${t.planos.map((r,i)=>`<button data-pl="${i}" class="plb" style="background-image:url(${r.img})" title="${esc(r.n)}"><span>${esc(r.n)}</span></button>`).join('')}</div></div>`}
+function galeriaOn(t){const all=[...t.renders,...t.planos];let curI=0;const set=(img,btn,i)=>{$('#fimg').src=img;curI=i;$('#fpl').classList.toggle('isplan',i>=t.renders.length);$$('#mbox .th button').forEach(b=>b.classList.toggle('on',b===btn))};
+ $$('#mbox .th button').forEach(b=>b.onclick=()=>{const i=b.dataset.r!==undefined?+b.dataset.r:t.renders.length+ +b.dataset.pl;set(all[i].img,b,i)});
+ $('#fpl').onclick=()=>lb(all,curI)}
+function ficha(id){const u=UNITS.find(x=>x.id===id);if(!u)return;const t=DATA.tipologias[u.t];const z=ZONA(u.piso);
+ const pisoTxt=z.dup?`Pisos ${u.piso} y ${u.piso+1}`:`Piso ${u.piso}`;
+ const m=`Hola, vi la unidad ${u.id} (${pisoTxt.toLowerCase()}, ${t.n}) de ${DATA.nombre} en el showroom y me interesa. ¿Me pasan precio y forma de pago?`;
+ modal(`<div class="mhd"><div><h3>${esc(t.n)} ${u.n} · Unidad ${u.id}</h3><p>${pisoTxt} · ${esc(DATA.nombre)}</p></div><button class="xb" data-close>×</button></div>
+ <div class="fic">${galeria(t)}<div>
+ <span class="badge" style="background:${COL[u.est]}22;color:${COL[u.est]}">● ${ESTN[u.est]}</span>
+ <div class="dl"><div><small>Superficie</small><b class="num">${esc(t.m2)}</b></div><div><small>Ambientes</small><b>${esc(t.amb)}</b></div><div><small>Ubicación</small><b>${esc(t.ubic)}</b></div><div><small>Precio</small><b>${esc(DATA.precioTxt)}</b></div></div>
+ <ul class="inc">${t.incluye.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${u.est!=='vendido'?`<a class="btn wa" href="${wa(m)}" target="_blank" rel="noopener">Me interesa · WhatsApp</a>`:`<a class="btn g" href="${wa('Hola, vi en el showroom de '+DATA.nombre+' que la unidad '+u.id+' está vendida. ¿Tienen otra igual disponible?')}" target="_blank" rel="noopener">Consultar una igual</a>`}
+ <button class="btn g" id="shr">Compartir esta unidad</button>
+ <p class="small">${esc(DATA.pagoTxt)}<br>Estados de ejemplo para la demostración. ${esc(DATA.creditos)}</p></div></div>`);
+ galeriaOn(t);
+ $('#shr').onclick=()=>share(`${location.origin}${location.pathname}#u=${u.id}`,`Unidad ${u.id} de ${DATA.nombre}`);
+ history.replaceState(null,'','#u='+u.id)}
+function fichaTipo(k,p){const t=DATA.tipologias[k];const m=`Hola, vi ${t.n} de ${DATA.nombre}${p?' en el piso '+p:''} en el showroom y me interesa. ¿Qué unidades tienen disponibles y a qué precio?`;
+ const disp=UNITS.filter(u=>u.t===k&&u.est==='disponible').length;
+ modal(`<div class="mhd"><div><h3>${esc(t.n)}</h3><p>${esc(t.ubic)} · ${esc(DATA.nombre)}</p></div><button class="xb" data-close>×</button></div>
+ <div class="fic">${galeria(t)}<div>
+ <div class="dl"><div><small>Superficie</small><b class="num">${esc(t.m2)}</b></div><div><small>Unidades</small><b class="num">${esc(t.cant)}</b></div><div><small>Ambientes</small><b>${esc(t.amb)}</b></div><div><small>Disponibles (demo)</small><b class="num">${t.agotado?'Agotado':disp}</b></div></div>
+ <ul class="inc">${t.incluye.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${t.agotado?`<a class="btn g" href="${wa('Hola, vi en el showroom de '+DATA.nombre+' que '+t.n+' está agotado. ¿Qué alternativa me recomiendan?')}" target="_blank" rel="noopener">Agotado · pedir alternativa</a>`:`<a class="btn wa" href="${wa(m)}" target="_blank" rel="noopener">Me interesa · WhatsApp</a><button class="btn g" id="verU">Ver unidades disponibles</button>`}
+ <p class="small">${esc(DATA.pagoTxt)}<br>${esc(DATA.creditos)}</p></div></div>`);
+ galeriaOn(t);const vu=$('#verU');if(vu)vu.onclick=()=>{closeM();ACT.buscar(k)}}
+async function share(url,title){try{if(navigator.share){await navigator.share({title,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch(e){prompt('Copiá el link',url)}}
+// ---------- lightbox ----------
+let LB=[],LBi=0;
+function lb(list,i){LB=list;LBi=i;showLb();$('#lb').classList.add('on')}
+function showLb(){const it=LB[LBi];$('#lb img').src=it.img;$('#lb .cap').textContent=it.n;$('#lbP').style.display=$('#lbN').style.display=LB.length>1?'':'none'}
+$('#lbP').onclick=e=>{e.stopPropagation();LBi=(LBi-1+LB.length)%LB.length;showLb()};$('#lbN').onclick=e=>{e.stopPropagation();LBi=(LBi+1)%LB.length;showLb()};
+$('#lb').onclick=e=>{if(e.target.tagName!=='BUTTON')$('#lb').classList.remove('on')};
+// ---------- menú ----------
+const ACT={
+ amen(){modal(`<div class="mhd"><div><h3>Amenities</h3><p>${esc(DATA.amenTxt)}</p></div><button class="xb" data-close>×</button></div>${DATA.amenGrupos.map(g=>`<h4 class="gh">${esc(g.n)}</h4><div class="gal">${g.items.map((a,i)=>`<button data-g="${g.k}" data-i="${i}" style="background-image:url(${a.img})"><span>${esc(a.n)}</span></button>`).join('')}</div>`).join('')}`);$$('#mbox .gal button').forEach(b=>b.onclick=()=>{const g=DATA.amenGrupos.find(x=>x.k===b.dataset.g);lb(g.items,+b.dataset.i)})},
+ niveles(){modal(`<div class="mhd"><div><h3>El edificio por niveles</h3><p>${esc(DATA.nombre)} · corte esquemático</p></div><button class="xb" data-close>×</button></div><div class="ubi"><img src="${DATA.corte}" alt="Corte" id="cimg"><div class="zl2">${[...DATA.zonas].reverse().map(z=>`<button class="ri" data-p="${z.desde}"><b class="num">${z.desde===z.hasta?z.desde:z.desde+'–'+z.hasta}</b><div>${esc(z.nombre)}<br><small>${esc(z.corto)}</small></div><span style="color:var(--ac);font-size:12px;font-weight:700">Ver →</span></button>`).join('')}<div class="ri" style="opacity:.6"><b class="num">1–6</b><div>Estacionamientos<br><small>6 niveles</small></div></div></div></div>`);$('#cimg').onclick=()=>lb([{img:DATA.corte,n:'Corte esquemático'}],0);$$('#mbox .zl2 button').forEach(b=>b.onclick=()=>{closeM();openFloor(+b.dataset.p)})},
+ r360(){window.open(DATA.tour360,'_blank','noopener')},
+ tipos(){modal(`<div class="mhd"><div><h3>Tipologías</h3><p>${esc(DATA.nombre)} · tocá una para ver renders y plano</p></div><button class="xb" data-close>×</button></div><div class="gal">${Object.entries(DATA.tipologias).map(([k,t])=>`<button data-k="${k}" style="background-image:url(${t.renders[0].img})"><span>${esc(t.n)} · ${esc(t.m2)}${t.agotado?' · Agotado':''}</span></button>`).join('')}</div>`);$$('#mbox .gal button').forEach(b=>b.onclick=()=>fichaTipo(b.dataset.k))},
+ ubi(){modal(`<div class="mhd"><div><h3>Ubicación</h3><p>${esc(DATA.direccion)}</p></div><button class="xb" data-close>×</button></div><div class="ubi"><img src="${DATA.mapa}" alt="Mapa" id="mimg"><div><p style="font-size:14px;line-height:1.6;color:var(--mu)">${esc(DATA.ubicTxt)}</p><a class="btn p" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(DATA.mapsQ)}" target="_blank" rel="noopener">Cómo llegar · Google Maps</a><a class="btn wa" href="${wa('Hola, quiero coordinar una visita a la sala de ventas de '+DATA.nombre+'.')}" target="_blank" rel="noopener">Coordinar visita</a></div></div>`);$('#mimg').onclick=()=>lb([{img:DATA.mapa,n:'Ubicación'}],0)},
+ buscar(pre){const T=Object.entries(DATA.tipologias).filter(([k,t])=>!t.agotado);
+  modal(`<div class="mhd"><div><h3>Encontrá tu departamento</h3><p>Filtrá y te mostramos solo lo disponible.</p></div><button class="xb" data-close>×</button></div>
+  <div class="fs"><label>Tipología<select id="sT"><option value="">Todas</option>${T.map(([k,t])=>`<option value="${k}" ${pre===k?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>
+  <label>Desde el piso<select id="sP">${PISOS.filter(p=>!esAmen(p)).map(p=>`<option>${p}</option>`).join('')}</select></label>
+  <label>Ordenar<select id="sO"><option value="alto">Piso más alto</option><option value="bajo">Piso más bajo</option><option value="m2">Más metros</option></select></label></div><div class="rs" id="sR"></div>`);
+  const run=()=>{const t=$('#sT').value,p=+$('#sP').value,o=$('#sO').value;let L=UNITS.filter(u=>u.est==='disponible'&&(!t||u.t===t)&&u.piso>=p);
+   L.sort((a,b)=>o==='bajo'?a.piso-b.piso:o==='m2'?parseFloat(DATA.tipologias[b.t].m2)-parseFloat(DATA.tipologias[a.t].m2):b.piso-a.piso);
+   $('#sR').innerHTML=`<p class="small" style="margin:0 0 4px">${L.length} disponibles con estos filtros</p>`+L.slice(0,60).map(u=>`<button class="ri" data-u="${u.id}"><b class="num">${u.id}</b><div>${esc(DATA.tipologias[u.t].n)} ${u.n}<br><small>Piso ${u.piso} · ${esc(DATA.tipologias[u.t].m2)}</small></div><span style="color:var(--ok);font-size:12px;font-weight:700">Ver →</span></button>`).join('');
+   $$('#sR .ri').forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.u);closeM();openFloor(u.piso);setTimeout(()=>ficha(u.id),250)})};
+  ['#sT','#sP','#sO'].forEach(s=>$(s).onchange=run);run()},
+ wa(){location.href=wa(`Hola, vi el showroom de ${DATA.nombre} y quiero más información.`)}
+};
+$$('#nav button').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
+if(!DATA.tour360)$('#nav [data-a=r360]').remove();
+// ---------- deep links ----------
+function route(){const m=location.hash.match(/^#(u|p)=(\d+)/);if(!m)return;if(m[1]==='p'&&PISOS.includes(+m[2]))openFloor(+m[2]);
+ if(m[1]==='u'){const u=UNITS.find(x=>x.id===m[2]);if(u){openFloor(u.piso);setTimeout(()=>ficha(u.id),300)}}}
+setTimeout(()=>{$('#intro').classList.add('out');route()},1100);
+</script>
+</body>
+</html>
