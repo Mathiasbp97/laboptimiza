@@ -268,7 +268,7 @@ footer a:hover{color:var(--marfil)}
 .show .dots i{width:18px;height:3px;border-radius:2px;background:rgba(243,239,230,.25);overflow:hidden;position:relative}
 .show .dots i.on:after{content:"";position:absolute;inset:0;background:var(--piedra);animation:dl 5s linear forwards}
 @keyframes dl{from{transform:translateX(-100%)}to{transform:none}}
-.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tipos{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
 .tipo{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;border:1px solid var(--line);display:block;color:inherit;text-decoration:none}
 .tipo img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .tipo:hover img{transform:scale(1.05)}
@@ -450,13 +450,14 @@ footer a:hover{color:var(--marfil)}
   <div class="wrap">
     <div class="sec-head rv">
       <span class="kicker">Para cada tipo de proyecto</span>
-      <h2>Edificios, barrios cerrados y loteos.</h2>
+      <h2>Edificios, barrios, loteos y obras en curso.</h2>
       <p>Cada showroom se arma a medida del proyecto: no es una plantilla con tu logo.</p>
     </div>
     <div class="tipos">
       <a class="tipo rv" href="https://vidalta.pages.dev" target="_blank" rel="noopener"><img loading="lazy" src="img/s-vidalta.webp" alt="Edificio: elegir piso"><div class="tx"><small>Edificios</small><h3>Elegí piso y departamento</h3><p>La torre marcada por disponibilidad, planta 3D, ambientes y vista desde cada altura.</p></div></a>
       <a class="tipo rv d1" href="https://barriovida.pages.dev" target="_blank" rel="noopener"><img loading="lazy" src="img/s-bvp-cenital.webp" alt="Barrio: elegir casa sobre el loteo"><div class="tx"><small>Barrios cerrados</small><h3>Elegí tu casa sobre el barrio</h3><p>Foto aérea realista, lotes exactos, tipologías, etapas de entrega y simulador de cuotas.</p></div></a>
       <a class="tipo rv d2" href="https://barriovida.pages.dev" target="_blank" rel="noopener"><img loading="lazy" src="img/s-bvp-dia.webp" alt="Loteo sobre la ubicación real"><div class="tx"><small>Loteos y masterplans</small><h3>Tu terreno en su lugar real</h3><p>Llegada desde el satélite hasta la ubicación, lote por lote con medidas y estado.</p></div></a>
+      <a class="tipo rv d3" href="https://casarb.pages.dev" target="_blank" rel="noopener"><img loading="lazy" src="img/casarb-estar.webp" alt="Constructora: render y avance de obra"><div class="tx"><small>Constructoras</small><h3>Tu cliente ve su obra al día</h3><p>Cada ambiente con su render y cómo va hoy: fotos y videos de cada visita de obra.</p></div></a>
     </div>
   </div>
 </section>
@@ -555,7 +556,17 @@ footer a:hover{color:var(--marfil)}
       <p>Showrooms reales, en línea y funcionando. Entrá y recorrelos como lo haría un comprador.</p>
     </div>
     <div class="pj-grid">
-      <a class="pj rv" href="https://barriovida.pages.dev" target="_blank" rel="noopener">
+      <a class="pj rv" href="https://casarb.pages.dev" target="_blank" rel="noopener">
+        <div class="pj-im"><img loading="lazy" src="img/casarb-pasillo.webp" alt="Showroom 3D de Casa RB"><span class="pj-tag">Seguimiento de obra</span></div>
+        <div class="pj-tx">
+          <small>Vivienda · San Bernardino</small>
+          <h3>Casa RB</h3>
+          <p>Para constructoras: el cliente toca un ambiente de su casa y ve el render y cómo va la obra hoy, con fotos y videos de cada visita. Siempre al día, sin mandar fotos sueltas por WhatsApp.</p>
+          <div class="pj-ch"><span>Render vs. obra</span><span>Avance por ambiente</span><span>Para constructoras</span></div>
+          <span class="pj-go">Ver la obra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+        </div>
+      </a>
+      <a class="pj rv d1" href="https://barriovida.pages.dev" target="_blank" rel="noopener">
         <div class="pj-im"><img loading="lazy" src="img/barriovida.webp" alt="Showroom 3D de Barrio Vida Parque"><span class="pj-tag">Showroom en vivo</span></div>
         <div class="pj-tx">
           <small>Barrio cerrado · Gran Asunción</small>
@@ -565,7 +576,7 @@ footer a:hover{color:var(--marfil)}
           <span class="pj-go">Ver el showroom <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
         </div>
       </a>
-      <a class="pj rv d1" href="https://vidalta.pages.dev" target="_blank" rel="noopener">
+      <a class="pj rv" href="https://vidalta.pages.dev" target="_blank" rel="noopener">
         <div class="pj-im"><img loading="lazy" src="img/vidalta.webp" alt="Showroom 3D de Vidalta Bellavista"><span class="pj-tag">Showroom en vivo</span></div>
         <div class="pj-tx">
           <small>Bella Vista · Asunción</small>
@@ -575,7 +586,7 @@ footer a:hover{color:var(--marfil)}
           <span class="pj-go">Ver el showroom <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
         </div>
       </a>
-      <a class="pj rv" href="https://livobotanico.pages.dev" target="_blank" rel="noopener">
+      <a class="pj rv d1" href="https://livobotanico.pages.dev" target="_blank" rel="noopener">
         <div class="pj-im"><img loading="lazy" src="img/livo-noche.webp" alt="Showroom 3D de LIVO Botánico"><span class="pj-tag">Showroom en vivo</span></div>
         <div class="pj-tx">
           <small>Asunción</small>
