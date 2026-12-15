@@ -285,6 +285,16 @@
   .hero i{font-style:normal;font-size:11.5px;color:#8C9B96;display:block;margin-top:5px}
   .ln{display:flex;justify-content:space-between;padding:10px 15px;font-size:12.5px;border-bottom:1px solid #202C2A}
   .ln[hidden]{display:none}
+  #menuL{position:fixed;inset:0;z-index:120;background:rgba(5,9,8,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:flex-end}
+  #menuL[hidden]{display:none}
+  @media (max-width:600px){ #btnDet{display:none} }
+  #menuL .mlbox{width:min(340px,100%);height:100%;overflow:auto;background:#121A18;border-left:1px solid #202C2A;padding:16px;display:flex;flex-direction:column;gap:6px;animation:mlIn .18s ease-out}
+  @keyframes mlIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+  #menuL .mlh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  #menuL .mlh b{font-size:15px;letter-spacing:.04em}
+  #menuL .mli{text-align:left;padding:13px 14px;border-radius:12px;border:1px solid #202C2A;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer;transition:background .15s}
+  #menuL .mli:hover{background:rgba(255,255,255,.06)}
+  #menuL .mli.pnl{margin-top:10px;border-color:var(--verde,#2F7A5F);color:#7BD3AC}
   .ln:last-child{border-bottom:0} .ln span{color:#8C9B96} .ln b{font-weight:600}
   .note{font-size:10.5px;color:#6E7D78;line-height:1.6;margin-top:12px}
   .bank{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(60,110,143,.09);
@@ -604,6 +614,7 @@
     <button class="btn" id="btnBus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" style="vertical-align:-3px;margin-right:6px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Buscar</span></button>
     <button class="btn ico" id="btnQr" title="Código QR" aria-label="Código QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></button><button class="btn ico" id="btnFs" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/></svg></button>
     <button class="btn" id="btnDet">Detalles del edificio</button>
+    <button class="btn ico" id="btnMenu" title="Menú" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="btn pri" id="btnWaTop">WhatsApp</button>
   </div>
 
@@ -815,6 +826,19 @@
     <p class="pms" style="margin-top:8px">Se abre la ventana de impresión: elegí «Guardar como PDF» para enviarlo por WhatsApp o correo.</p>
   </div>
 </div>
+<div id="menuL" hidden><div class="mlbox">
+  <div class="mlh"><b>Menú</b><button class="btn" id="mlX" aria-label="Cerrar">×</button></div>
+  <button class="mli" data-a="buscar">Buscar departamento</button>
+  <button class="mli" data-a="s:tip">Tipologías</button>
+  <button class="mli" data-a="s:ame">Amenidades</button>
+  <button class="mli" data-a="s:obra">Avance de obra</button>
+  <button class="mli" data-a="s:pag">Formas de pago</button>
+  <button class="mli" data-a="s:ubi">Ubicación</button>
+  <button class="mli" data-a="s:con">Contacto</button>
+  <button class="mli" data-a="qr">Código QR</button>
+  <button class="mli" data-a="fs">Pantalla completa</button>
+  <button class="mli pnl" data-a="panel">Panel de ventas (desarrolladora)</button>
+</div></div>
 <div id="printDoc"></div>
 <div id="noPrint">
   <div class="np-mark">LIVO · BOTÁNICO</div>
@@ -1086,7 +1110,7 @@ function cochMonto(u,k,forzar){
   if(monU(u)==="USD") return CFG.cochera;
   if(CFG.cocheraGs) return CFG.cocheraGs;
   if(CFG.adicGs && CFG.adicGs.Cochera) return CFG.adicGs.Cochera;
-  return Math.round(CFG.cochera*u[k+"Gs"]/u[k]/1000)*1000;
+  return adicGs("Cochera", CFG.cochera);   // precio único de la cochera (igual en contado, obra y financiación)
 }
 function reservaMonto(u){
   if(monU(u)==="USD") return CFG.reserva;
@@ -1904,14 +1928,14 @@ function llenarModal(){
 
   pintarObra();
 
-  var pg='<h3>Tres formas de comprar.</h3>'+
+  var pg='<h3>Formas de comprar.</h3>'+
     '<table><tr><th>Modalidad</th></tr>'+
-    '<tr><td>Lanzamiento −10% <span style="color:#8C9B96;font-weight:400">(mes de lanzamiento)</span></td></tr>'+
-    '<tr><td>Preventa −5% <span style="color:#8C9B96;font-weight:400">(antes de iniciar la obra)</span></td></tr>'+
-    '<tr><td>Precio lista</td></tr>'+
+    '<tr><td>Contado <span style="color:#8C9B96;font-weight:400">· el mejor precio</span></td></tr>'+
+    '<tr><td>Durante obra <span style="color:#8C9B96;font-weight:400">· 5% de descuento · plan de pagos hasta '+CFG.obraMeses+' meses</span></td></tr>'+
+    '<tr><td>Financiación directa o largo plazo <span style="color:#8C9B96;font-weight:400">· entrega y cuotas, de 3 a 15 años</span></td></tr>'+
     '</table>'+
-    '<p style="margin-top:16px">En promedio: <b style="color:var(--cal)">20% de entrega</b> y el resto en cuotas sin intereses '+
-    'durante la obra, con cancelación a la entrega del departamento, o <b style="color:var(--cal)">financiación propia hasta 15 años</b>.</p>'+
+    '<p style="margin-top:16px">Durante obra: <b style="color:var(--cal)">entrega inicial</b>, cuotas mensuales sin interés hasta '+CFG.obraMeses+' meses y el 10% contra la entrega del departamento. '+
+    'En la ficha de cada unidad ves el precio contado, el precio durante obra y la entrega y las cuotas de cada financiación.</p>'+
     '<h3 style="font-size:19px;margin-top:30px">Cocheras y adicionales</h3><table>';
   ADIC.forEach(function(a){ var g=adicGs(a[0],a[1]); pg+='<tr><td>'+a[0]+'</td><td>'+(g?money(g,"PYG"):'Consultar')+'</td></tr>'; });
   $("#secPag").innerHTML=pg+'</table><p style="margin-top:16px">'+CFG.legal+'</p>';
@@ -2770,6 +2794,19 @@ window.ktaPantallaCompleta = function () {
   ["bD","bO","bOr"].forEach(function(i){ q(i).addEventListener("change",pintar); });
   q("bDorm").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; B.dorm=+b.dataset.d; pintar(); });
   q("bRes").addEventListener("click",function(e){ var b=e.target.closest(".rc"); if(!b) return; var u=unidadPorCodigo(b.dataset.c); cerrar(); if(u) irAPiso(u.piso,function(){ abrirUnidad(u); }); });
+  q("btnMenu").addEventListener("click",function(){ q("menuL").hidden=false; metrica("menu",""); });
+  q("mlX").addEventListener("click",function(){ q("menuL").hidden=true; });
+  q("menuL").addEventListener("click",function(e){ if(e.target.id==="menuL") q("menuL").hidden=true; });
+  Array.prototype.forEach.call(document.querySelectorAll("#menuL [data-a]"),function(b){ b.addEventListener("click",function(){
+    var a=b.getAttribute("data-a"); q("menuL").hidden=true;
+    if(a==="buscar") q("btnBus").click();
+    else if(a==="qr") q("btnQr").click();
+    else if(a==="fs") ktaPantallaCompleta();
+    else if(a==="panel") window.open("/admin","_blank");
+    else if(a.indexOf("s:")===0){ var k=a.slice(2); $("#modal").hidden=false;
+      var mn=document.querySelectorAll(".mnav button"); for(var i=0;i<mn.length;i++) if(mn[i].getAttribute("data-s")===k) mn[i].click();
+      $("#modal").scrollTop=0; }
+  }); });
   q("btnQr").addEventListener("click",function(){ ktaQR(location.origin+location.pathname+(state.unidad?"?u="+state.unidad.codigo:""), "LIVO Botánico"+(state.unidad?" · Unidad "+state.unidad.codigo:""), "Escaneá para recorrer el showroom"); });
   q("btnFs").addEventListener("click",ktaPantallaCompleta);
   if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) q("btnFs").style.display="none";
