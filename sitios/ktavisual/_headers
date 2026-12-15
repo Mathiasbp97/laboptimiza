@@ -1,2 +1,4 @@
 /demos/altius/v/*
   Access-Control-Allow-Origin: *
+/tmpdeploy/*
+  Access-Control-Allow-Origin: *
