@@ -284,6 +284,7 @@
   .hero b{font-size:27px;font-weight:600;color:#7BD3AC;display:block;letter-spacing:-.02em}
   .hero i{font-style:normal;font-size:11.5px;color:#8C9B96;display:block;margin-top:5px}
   .ln{display:flex;justify-content:space-between;padding:10px 15px;font-size:12.5px;border-bottom:1px solid #202C2A}
+  .ln[hidden]{display:none}
   .ln:last-child{border-bottom:0} .ln span{color:#8C9B96} .ln b{font-weight:600}
   .note{font-size:10.5px;color:#6E7D78;line-height:1.6;margin-top:12px}
   .bank{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(60,110,143,.09);
@@ -694,7 +695,8 @@
 
       <div class="tabs">
         <button data-m="contado" class="on">Contado</button>
-        <button data-m="obra">Plan directo</button>
+        <button data-m="obra">Durante obra</button>
+        <button data-m="dir">Directa</button>
         <button data-m="largo">Largo plazo</button>
       </div>
 
@@ -709,14 +711,28 @@
       </div>
 
       <div id="paneObra" hidden>
+        <div class="ctl"><div class="t"><span>Entrega inicial</span><b><span id="obP">30</span>% · <span id="obE">—</span></b></div>
+          <input type="range" id="obPr" min="20" max="80" step="1" value="30"></div>
+        <div class="ctl"><div class="t"><span>Cuotas durante la obra</span><b id="obN">—</b></div>
+          <input type="range" id="obNr" min="6" max="30" step="1" value="30"></div>
+        <div class="out">
+          <div class="hero"><span>Cuota mensual sin interés</span><b id="obC">—</b><i id="obSub"></i></div>
+          <div class="ln"><span>Precio durante obra (5% de descuento)</span><b id="obPre">—</b></div>
+          <div class="ln"><span>Entrega inicial</span><b id="obE2">—</b></div>
+          <div class="ln"><span>Saldo contra entrega (10%)</span><b id="obSal">—</b></div>
+        </div>
+        <div class="note">Plan de pagos durante la obra, hasta 30 meses y sin interés: entrega inicial, cuotas mensuales iguales y el 10% contra la entrega de la unidad.</div>
+      </div>
+
+      <div id="paneDir" hidden>
         <div class="ctl"><div class="t"><span>Plazo</span><b id="dpN">—</b></div>
           <div class="plz" id="dpPlz"><button data-n="36">3 años</button><button data-n="48">4 años</button><button data-n="60" class="on">5 años</button></div></div>
         <div class="out">
           <div class="hero"><span>Cuota mensual fija</span><b id="dpC">—</b><i id="dpSub"></i></div>
-          <div class="ln"><span>Precio de lista</span><b id="dpPre">—</b></div>
+          <div class="ln" hidden><span></span><b id="dpPre">—</b></div>
           <div class="ln"><span>Entrega 20% a la firma</span><b id="dpE">—</b></div>
-          <div class="ln"><span>Total a pagar</span><b id="dpTot">—</b></div>
-          <div class="ln"><span>Intereses incluidos</span><b id="dpInt">—</b></div>
+          <div class="ln" hidden><span></span><b id="dpTot">—</b></div>
+          <div class="ln" hidden><span></span><b id="dpInt">—</b></div>
         </div>
         <div class="note" id="dpNota"></div>
       </div>
@@ -726,10 +742,10 @@
           <input type="range" id="lgNr" min="6" max="15" step="1" value="15"></div>
         <div class="out">
           <div class="hero"><span>Cuota mensual fija</span><b id="lgC">—</b><i id="lgSub"></i></div>
-          <div class="ln"><span>Precio de lista</span><b id="lgPre">—</b></div>
-          <div class="ln"><span>Con 5% de descuento</span><b id="lgDes">—</b></div>
+          <div class="ln" hidden><span></span><b id="lgPre">—</b></div>
+          <div class="ln" hidden><span></span><b id="lgDes">—</b></div>
           <div class="ln"><span>Entrega 20% a la firma</span><b id="lgE">—</b></div>
-          <div class="ln"><span>Saldo financiado</span><b id="lgFin">—</b></div>
+          <div class="ln" hidden><span></span><b id="lgFin">—</b></div>
         </div>
         <div class="note" id="lgNota"></div>
       </div>
@@ -1437,15 +1453,17 @@ function cerrarPanel(){
 function pintarPrecios(){
   var u=state.unidad, c=$("#prices"); c.innerHTML="";
   var defs=[{k:"contado",t:"Contado",d:"El mejor precio",v:P(u,"contado")+cochMonto(u,"contado"),best:true},
-            {k:"obra",t:"Plan directo",d:"20% y cuotas hasta 5 años · cuota desde "+money(calcDirecto(precioPlan(u),60).cuota),v:precioPlan(u)},
-            {k:"largo",t:"Largo plazo",d:"Hasta 15 años · cuota desde "+money(calcLargo(precioPlan(u),15).cuota),v:Math.round(precioPlan(u)*(1-PLAN.descLargo/100))}];
+            {k:"obra",t:"Durante obra",d:"5% de descuento · plan de pagos hasta "+CFG.obraMeses+" meses",v:P(u,"obra")+cochMonto(u,"obra")},
+            {k:"dir",t:"Financiación directa o largo plazo",d:"Entrega y cuotas · de 3 a 15 años",v:null,txt:"Ver cuotas →"}];
   defs.forEach(function(d){
     var el=document.createElement("div");
     el.className="pr"+(d.best?" best":"")+(state.modo===d.k?" on":"");
-    var ah=(d.k==="contado"&&P(u,"lista")>P(u,"contado"))?
-      '<div style="font-size:10.5px;color:#7BD3AC;text-align:right;margin-top:2px">Ahorrás '+money(P(u,"lista")-P(u,"contado"))+'</div>':'';
-    if(state.coch) ah+='<div style="font-size:10.5px;color:#8C9B96;text-align:right;margin-top:2px">incluye cochera</div>';
-    el.innerHTML='<div class="l"><b>'+d.t+'</b>'+d.d+'</div><div><div class="a">'+money(d.v)+'</div>'+ah+'</div>';
+    var ah=(d.k==="contado"&&P(u,"obra")>P(u,"contado"))?
+      '<div style="font-size:10.5px;color:#7BD3AC;text-align:right;margin-top:2px">Ahorrás '+money(P(u,"obra")-P(u,"contado"))+'</div>':'';
+    if(d.v===null) ah='';
+    if(state.coch && d.v!==null) ah+='<div style="font-size:10.5px;color:#8C9B96;text-align:right;margin-top:2px">incluye cochera</div>';
+    if(d.k==="dir" && (state.modo==="dir"||state.modo==="largo")) el.className+=" on";
+    el.innerHTML='<div class="l"><b>'+d.t+'</b>'+d.d+'</div><div><div class="a"'+(d.v===null?' style="font-size:13px"':'')+'>'+(d.v===null?d.txt:money(d.v))+'</div>'+ah+'</div>';
     el.addEventListener("click", function(){ setModo(d.k); });
     c.appendChild(el);
   });
@@ -1453,7 +1471,7 @@ function pintarPrecios(){
 
 function planContado(u){
   var c=cochMonto(u,"contado"), t=P(u,"contado")+c, r=Math.min(reservaMonto(u),t);
-  return { total:t, cochera:c, reserva:r, saldo:t-r, ahorro:P(u,"lista")-P(u,"contado") };
+  return { total:t, cochera:c, reserva:r, saldo:t-r, ahorro:(P(u,"obra")+cochMonto(u,"obra"))-t };
 }
 function planObra(u,pct,n){
   var c=cochMonto(u,"obra"), p=P(u,"obra")+c, ent=p*pct/100, fin=p*CFG.saldoEntregaPct/100;
@@ -1491,7 +1509,7 @@ function pintarMoneda(){
     if(m==="PYG"){ bs[i].disabled=!gs; bs[i].title = gs ? "Ver en guaraníes" : "Precio en guaraníes aún no cargado para esta unidad"; }
   }
   $("#cochChk").checked = !!state.coch;
-  $("#cochAmt").textContent = "+ "+money(cochMonto(u,state.modo==="largo"?"lista":state.modo,true));
+  $("#cochAmt").textContent = "+ "+money(cochMonto(u,(state.modo==="largo"||state.modo==="dir")?"lista":state.modo,true));
 }
 function setMoneda(m){
   if(state.mon===m) return;
@@ -1507,6 +1525,7 @@ function setModo(m){
   for(var i=0;i<tb.length;i++) tb[i].className = tb[i].getAttribute("data-m")===m?"on":"";
   $("#paneContado").hidden = m!=="contado";
   $("#paneObra").hidden    = m!=="obra";
+  $("#paneDir").hidden     = m!=="dir";
   $("#paneLargo").hidden   = m!=="largo";
   pintarPrecios(); render(); if(state.unidad) pintarMoneda();
 }
@@ -1516,9 +1535,17 @@ function render(){
   if(state.modo==="contado"){
     var p=planContado(u);
     $("#cdM").textContent=money(p.total);
-    $("#cdA").textContent=p.ahorro>0?("Ahorrás "+money(p.ahorro)+" frente al precio de lista"):"";
+    $("#cdA").textContent=p.ahorro>0?("Ahorrás "+money(p.ahorro)+" frente al precio durante obra"):"";
     $("#cdR").textContent=money(p.reserva); $("#cdS").textContent=money(p.saldo);
   } else if(state.modo==="obra"){
+    var o=planObra(u,state.obP,state.obN);
+    $("#obP").textContent=state.obP; $("#obE").textContent=money(o.entrega);
+    $("#obN").textContent=state.obN+" cuotas";
+    $("#obC").textContent=money(o.cuota);
+    $("#obSub").textContent=state.obN+" cuotas iguales · sin interés";
+    $("#obPre").textContent=money(o.precio); $("#obE2").textContent=money(o.entrega); $("#obSal").textContent=money(o.saldoFinal);
+    $("#obPr").value=state.obP; $("#obNr").value=state.obN;
+  } else if(state.modo==="dir"){
     var q=calcDirecto(precioPlan(u),state.dpN), a=state.dpN/12;
     $("#dpN").textContent=a+" años · "+state.dpN+" cuotas";
     $("#dpC").textContent=money(q.cuota);
@@ -1526,7 +1553,7 @@ function render(){
     $("#dpPre").textContent=money(q.precio); $("#dpE").textContent=money(q.entrega);
     $("#dpTot").textContent=money(q.total); $("#dpInt").textContent=money(q.interes);
     var pl=document.querySelectorAll("#dpPlz button"); for(var b=0;b<pl.length;b++) pl[b].className = +pl[b].getAttribute("data-n")===state.dpN?"on":"";
-    $("#dpNota").textContent="Firmás con el 20% del precio de lista y el resto en cuotas fijas desde "+ymTxt(ymAdd(q.firma,1))+". Sin interés hasta la entrega ("+ymTxt(PLAN.entrega)+"); desde ahí el saldo lleva "+PLAN.tasaDirecta+"% anual.";
+    $("#dpNota").textContent="Firmás con la entrega del 20% y el resto en cuotas fijas desde "+ymTxt(ymAdd(q.firma,1))+". Sin interés hasta la entrega ("+ymTxt(PLAN.entrega)+"); desde ahí el saldo lleva "+PLAN.tasaDirecta+"% anual.";
   } else {
     var l=calcLargo(precioPlan(u),state.lgA);
     $("#lgN").textContent=state.lgA+" años · "+l.n+" cuotas";
@@ -1551,15 +1578,19 @@ function textoPlan(){
     return l.join("\n");
   }
   l.push("Hola, me interesa la unidad "+u.codigo+" de LIVO Botánico ("+t.nombre+", "+num(u.m2,2)+" m²).");
-  if(state.coch) l.push("Con cochera incluida ("+money(cochMonto(u,state.modo==="largo"?"lista":state.modo))+").");
+  if(state.coch) l.push("Con cochera incluida ("+money(cochMonto(u,(state.modo==="largo"||state.modo==="dir")?"lista":state.modo))+").");
   if(state.modo==="contado"){ l.push("Forma de pago: CONTADO — "+money(planContado(u).total)+"."); }
   else if(state.modo==="obra"){
+    var o=planObra(u,state.obP,state.obN);
+    l.push("Forma de pago: DURANTE OBRA — "+money(o.precio)+" (5% de descuento).");
+    l.push("Entrega "+state.obP+"% ("+money(o.entrega)+") + "+state.obN+" cuotas de "+money(o.cuota)+" + 10% contra entrega.");
+  } else if(state.modo==="dir"){
     var q=calcDirecto(precioPlan(u),state.dpN);
-    l.push("Forma de pago: PLAN DIRECTO a "+(state.dpN/12)+" años sobre "+money(q.precio)+".");
+    l.push("Forma de pago: FINANCIACIÓN DIRECTA a "+(state.dpN/12)+" años.");
     l.push("Entrega 20% ("+money(q.entrega)+") + "+q.n+" cuotas fijas de "+money(q.cuota)+".");
   } else {
     var p=calcLargo(precioPlan(u),state.lgA);
-    l.push("Forma de pago: LARGO PLAZO a "+state.lgA+" años (5% de descuento: "+money(p.precioDesc)+").");
+    l.push("Forma de pago: LARGO PLAZO a "+state.lgA+" años.");
     l.push("Entrega "+money(p.entrega)+" + "+p.n+" cuotas fijas de "+money(p.cuota)+".");
   }
   l.push("Simulación hecha desde livo.com.py");
@@ -1594,14 +1625,15 @@ function buildPlan(){
        '<tr><td>Reserva a la firma</td><td>'+money(p.reserva)+'</td></tr>'+
        '<tr><td>Saldo contra escritura</td><td>'+money(p.saldo)+'</td></tr></table>';
   } else {
-    var q = state.modo==="obra" ? planObra(u,state.obP,state.obN) : planLargo(u,state.lpP,state.lpN);
-    var titulo = state.modo==="obra" ? "Durante obra" : "Financiación propia";
-    if(state.modo!=="obra" && q.conInteres) titulo += " · cuota fija";
+    var q, titulo;
+    if(state.modo==="obra"){ q=planObra(u,state.obP,state.obN); titulo="Durante obra (5% de descuento)"; }
+    else if(state.modo==="dir"){ var d0=calcDirecto(precioPlan(u),state.dpN); q={n:d0.n,cuota:d0.cuota,entrega:d0.entrega,saldoFinal:0,sinPrecio:true}; titulo="Financiación directa · "+(state.dpN/12)+" años"; }
+    else { var l0=calcLargo(precioPlan(u),state.lgA); q={n:l0.n,cuota:l0.cuota,entrega:l0.entrega,saldoFinal:0,sinPrecio:true}; titulo="Largo plazo · "+state.lgA+" años"; }
     h+='<div class="pd-t">Forma de pago — '+titulo+'</div>'+
        '<div class="pd-hero"><div class="l"><span>Cuota mensual</span><b>'+q.n+' cuotas iguales</b></div>'+
        '<div class="r"><span>Cuota</span><b>'+money(q.cuota)+'</b></div></div>'+
        '<table class="pd-rows">'+
-       '<tr><td>Precio base'+(q.cochera?' (incluye cochera '+money(q.cochera)+')':'')+'</td><td>'+money(q.precio)+'</td></tr>'+
+       (q.sinPrecio?'':'<tr><td>Precio durante obra'+(q.cochera?' (incluye cochera '+money(q.cochera)+')':'')+'</td><td>'+money(q.precio)+'</td></tr>')+
        '<tr><td>Entrega inicial</td><td>'+money(q.entrega)+'</td></tr>'+
        '<tr><td>Cantidad de cuotas</td><td>'+q.n+'</td></tr>'+
        (q.saldoFinal>0?'<tr><td>Saldo contra entrega (10%)</td><td>'+money(q.saldoFinal)+'</td></tr>':'')+
@@ -1614,7 +1646,7 @@ function buildPlan(){
   ADIC.forEach(function(a){ var g=adicGs(a[0],a[1]); h+='<tr><td>'+a[0]+'</td><td>'+(g?money(g,"PYG"):'Consultar')+'</td></tr>'; });
   h+='</table>';
   h+='<div class="pd-sign"><div>Firma del interesado</div><div>GAO · S3 Constructora</div></div>';
-  if(state.modo==="largo"){
+  if(false){
     var pl=planLargo(u,state.lpP,state.lpN);
     if(pl.conInteres) h+='<div class="pd-cond"><b>Condiciones:</b> sistema francés de amortización, '+
       'cuota fija en guaraníes, tasa de interés '+tasaAnual(u)+'% nominal anual sobre saldo deudor'+(pl.cargo?', más un cargo fijo de '+money(pl.cargo)+' por cuota':'')+'. '+
@@ -2022,7 +2054,6 @@ function abrirComparador(){
     ["Estado", function(u){ return {disponible:"Disponible",reservada:"Reservada",senada:"Señada",vendida:"Vendida"}[u.estado]; }],
     ["Precio contado", function(u){ return u.estado==="disponible" ? money(PC(u,"contado"),cm) : "No disponible"; }],
     ["Durante obra", function(u){ return u.estado==="disponible" ? money(PC(u,"obra"),cm) : "No disponible"; }],
-    ["Precio de lista", function(u){ return u.estado==="disponible" ? money(PC(u,"lista"),cm) : "No disponible"; }],
     ["Precio por m²", function(u){ return u.estado==="disponible" ? money(PC(u,"contado")/u.m2,cm) : "—"; }]
   ];
   var h='<h3>Compará lado a lado.</h3><p>Las mismas variables para cada unidad, sin vueltas.</p>';
@@ -2477,6 +2508,8 @@ function initEventos(){
 
   $("#dpPlz").addEventListener("click", function(e){ var b=e.target.closest("button"); if(!b) return; state.dpN=+b.getAttribute("data-n"); metrica("plan_pago","directo_"+state.dpN, state.unidad?state.unidad.codigo:""); render(); });
   $("#lgNr").addEventListener("input", function(e){ state.lgA=+e.target.value; render(); });
+  $("#obPr").addEventListener("input", function(e){ state.obP=+e.target.value; render(); });
+  $("#obNr").addEventListener("input", function(e){ state.obN=+e.target.value; render(); });
 
   document.addEventListener("keydown", function(e){
     if(e.key==="Escape"){
@@ -2795,7 +2828,7 @@ function abrirPropuesta(){
   var ops=[["contado","Contado"],["d36","Plan directo · 3 años (36 cuotas)"],["d48","Plan directo · 4 años (48 cuotas)"],["d60","Plan directo · 5 años (60 cuotas)"]];
   for(var a=6;a<=15;a++) ops.push(["l"+a,"Largo plazo · "+a+" años ("+(a*12)+" cuotas)"]);
   $("#pmPlan").innerHTML=ops.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("");
-  $("#pmPlan").value = state.modo==="obra" ? "d"+state.dpN : (state.modo==="largo" ? "l"+state.lgA : "contado");
+  $("#pmPlan").value = state.modo==="dir" ? "d"+state.dpN : (state.modo==="largo" ? "l"+state.lgA : "contado");
   var f0=hoyYM(), fs=[]; for(var k=0;k<4;k++) fs.push(ymAdd(f0,k));
   $("#pmFir").innerHTML=fs.map(function(y){return '<option value="'+y+'">'+ymTxt(y)+'</option>';}).join("");
   $("#pmFir").value=firmaDef()<=fs[3]?firmaDef():fs[0];
@@ -2831,30 +2864,28 @@ function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {"&":"&am
 function docPropuesta(u,pl,o){
   var t=TIPOS[u.tipo], lista=precioPlan(u), h='<div class="pp">'+ppHead("Propuesta comercial",o);
   var precioProp = pl.tipo==="largo" ? pl.precioDesc : pl.precio;
-  h+='<h3>Unidad</h3><table><tr><th>Ítem</th><th class="n">Detalle</th><th class="n">Precio de lista</th><th class="n">Precio de la propuesta</th></tr>'+
+  var pcC=P(u,"contado")+cochMonto(u,"contado"), pcO=P(u,"obra")+cochMonto(u,"obra");
+  h+='<h3>Unidad</h3><table><tr><th>Ítem</th><th class="n">Detalle</th><th class="n">Precio contado</th><th class="n">Precio durante obra</th></tr>'+
      '<tr><td><b>Unidad '+u.codigo+'</b></td><td class="n">'+t.nombre+' · Nivel '+u.piso+' · '+String(u.orientacion||"").toLowerCase()+' · '+num(u.m2,1)+' m²'+(u.terraza?' + terraza '+num(u.terraza,1)+' m²':'')+(state.coch?' · con cochera':'')+'</td>'+
-     '<td class="n">'+gs(lista)+'<small>'+usdS(lista)+'</small></td><td class="n"><b>'+gs(precioProp)+'</b><small>'+usdS(precioProp)+'</small></td></tr></table>';
+     '<td class="n"><b>'+gs(pcC)+'</b><small>'+usdS(pcC)+'</small></td><td class="n">'+gs(pcO)+'<small>5% de descuento · hasta '+CFG.obraMeses+' meses</small></td></tr></table>';
   h+='<div class="ppTip"><img src="'+R[t.img]+'" alt=""><div><b>Tipología '+u.tipo+' · '+t.nombre+'</b><br>'+t.desc+'<br><span style="color:#888">Imagen ilustrativa</span></div></div>';
   h+='<h3>Forma de pago</h3>';
   var rows=[];
   if(pl.tipo==="contado"){
     h+='<div class="ppHero"><div>Pago contado a la firma · '+ymTxt(pl.firma)+'</div><div class="r">Precio contado<b>'+gs(pl.precio)+'</b>'+usdS(pl.precio)+'</div></div>';
     rows.push(["Reserva",gs(reservaMonto(u))]); rows.push(["Saldo contra escritura",gs(pl.precio-reservaMonto(u))]);
-    if(lista>pl.precio) rows.push(["Ahorro frente al precio de lista",gs(lista-pl.precio)]);
+    if(pcO>pl.precio) rows.push(["Ahorro frente al precio durante obra",gs(pcO-pl.precio)]);
   } else {
     var s0=pl.sched[0].ym, s1=pl.sched[pl.sched.length-1].ym;
     h+='<div class="ppHero"><div>'+pl.n+' cuotas mensuales fijas · '+ymTxt(s0,1)+' a '+ymTxt(s1,1)+'</div><div class="r">Cuota mensual<b>'+gs(pl.cuota)+'</b>'+usdS(pl.cuota)+'</div></div>';
     rows.push(["Entrega inicial ("+PLAN.entPct+"%) · a la firma",gs(pl.entrega),usdS(pl.entrega)]);
     for(var m in pl.refuerzos) rows.push(["Refuerzo · "+ymTxt(ymAdd(pl.firma,+m),1),gs(pl.refuerzos[m]),usdS(pl.refuerzos[m])]);
-    if(pl.tipo==="largo") rows.push(["Saldo financiado por la entidad aliada ("+PLAN.tasaLargo+"% anual)",gs(pl.financiado),usdS(pl.financiado)]);
     rows.push(["Cuota mensual fija ("+pl.n+" cuotas)",gs(pl.cuota),usdS(pl.cuota),1]);
-    rows.push(["Total a pagar",gs(pl.total),usdS(pl.total)]);
-    rows.push(["Intereses incluidos",gs(pl.interes)]);
   }
   h+='<table><tr><th>Concepto</th><th class="n">Monto</th></tr>'+rows.map(function(r){ return '<tr'+(r[3]?' class="hl"':'')+'><td>'+r[0]+'</td><td class="n">'+r[1]+(r[2]?'<small>'+r[2]+'</small>':'')+'</td></tr>'; }).join("")+'</table>';
   var notas=[];
   if(pl.tipo==="directo") notas.push("Cuotas mensuales consecutivas a partir del mes siguiente a la firma; importe redondeado a miles. Sin interés hasta la entrega de obra ("+ymTxt(PLAN.entrega,1)+"); desde ahí "+PLAN.tasaDirecta+"% anual sobre saldo, incluido en la cuota.");
-  if(pl.tipo==="largo") notas.push("Precio con "+PLAN.descLargo+"% de descuento sobre lista; "+PLAN.entPct+"% de la lista a la firma; el saldo lo financia la entidad aliada al "+PLAN.tasaLargo+"% anual sobre lo desembolsado (5 desembolsos durante la obra). Financiación sujeta a aprobación crediticia.");
+  if(pl.tipo==="largo") notas.push("Entrega del "+PLAN.entPct+"% a la firma; el saldo lo financia la entidad aliada al "+PLAN.tasaLargo+"% anual sobre lo desembolsado (5 desembolsos durante la obra). Financiación sujeta a aprobación crediticia.");
   notas.push("Valores en guaraníes. Propuesta sujeta a confirmación de disponibilidad de la unidad. Entrega de obra prevista: "+ymTxt(PLAN.entrega,1)+".");
   h+='<div class="ppNote">'+notas.map(function(n){return "· "+n;}).join("<br>")+'</div>'+ppFoot()+'</div>';
   if(o.flujo && o.alq>0) h+=docFlujo(u,pl,o,precioProp);
