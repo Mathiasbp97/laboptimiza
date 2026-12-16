@@ -1,0 +1,1 @@
+export default { iniciales: [], proximas: null, params: {"com_total": "", "com_gerente": "", "torre_en_venta": "", "tc": "5900", "fecha_entrega_obra": "2029-01-15", "contra_entrega": "10", "entrega_min": "20", "cuotas_obra": "30", "nombre_empresa": "GAO"} };

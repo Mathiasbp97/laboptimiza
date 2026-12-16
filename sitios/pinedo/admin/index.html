@@ -137,11 +137,11 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
 
   <!-- UNIDADES -->
   <section class="sec" id="s-uni"><div class="card">
-    <h2><span id="uTit">Unidades</span><span><button class="btn s" id="bAj" title="Subir o bajar precios de varias unidades a la vez">Ajustar precios %</button> <button class="btn s" id="xU">Exportar Excel</button></span></h2>
+    <h2><span id="uTit">Unidades</span><span><button class="btn s" id="bAj" title="Subir o bajar precios de varias unidades a la vez">Ajustar precios %</button> <button class="btn s" id="bLista" hidden title="Vuelve a cargar tipologías, estados y precios de la lista oficial del showroom">Aplicar lista oficial</button> <button class="btn s" id="xU">Exportar Excel</button></span></h2>
     <div class="bar"><input type="search" id="uQ" placeholder="Buscar unidad, tipología, cliente…"><select id="uG"></select><select id="uT"></select>
       <select id="uE"><option value="">Todos los estados</option><option value="libre">Disponible</option><option value="reservado">Reservada</option><option value="senado">Señada</option><option value="vendido">Vendida</option><option value="bloqueado">Bloqueada</option></select></div>
     <div class="tw"><table><thead><tr><th data-k="orden" id="thU"></th><th data-k="grupo" id="thG"></th><th data-k="tip">Tipología</th><th data-k="m2" class="n">m²</th><th data-k="estado">Estado</th>
-      <th data-k="precio_preventa" class="n">Preventa</th><th data-k="precio_obra" class="n">Durante obra</th><th data-k="precio" class="n">Lista</th><th data-k="precio_contado" class="n">Contado</th><th>Web</th><th data-k="vistas" class="n">Vistas</th><th>Cliente</th><th></th></tr></thead><tbody id="uB"></tbody></table></div>
+      <th data-k="precio_preventa" class="n c-precio_preventa">Preventa</th><th data-k="precio_obra" class="n c-precio_obra">Durante obra</th><th data-k="precio" class="n">Lista</th><th data-k="precio_contado" class="n c-precio_contado">Contado</th><th>Web</th><th data-k="vistas" class="n">Vistas</th><th>Cliente</th><th></th></tr></thead><tbody id="uB"></tbody></table></div>
     <p class="hint" style="margin-top:10px">El precio de lista y el de contado son los que ve el público en el showroom (solo en unidades disponibles y con «Web» tildado). Los cambios se ven en menos de un minuto. Para recalcular toda la lista desde el tipo de cambio o los porcentajes, andá a Ajustes.</p>
   </div></section>
 
@@ -183,7 +183,7 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
     <div class="card"><h2>Equipo comercial <small>asesores internos, gerencia, intermediarios externos y referidores</small></h2>
       <form class="bar" id="fVd"><input id="vdN" placeholder="Nombre" required style="flex:1;min-width:160px"><select id="vdT"><option value="asesor">Asesor interno</option><option value="gerente">Gerente comercial</option><option value="intermediario">Intermediario externo</option><option value="referidor">Referidor</option><option value="directorio">Directorio</option></select>
         <input id="vdE" placeholder="Empresa / inmobiliaria" style="width:180px"><input id="vdTel" placeholder="Teléfono" style="width:150px"><input id="vdP" placeholder="% comisión propio" inputmode="decimal" style="width:150px"><button class="btn p">Agregar</button></form>
-      <div class="tw"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Empresa</th><th>Teléfono</th><th class="n">% propio</th><th class="n">Operaciones</th><th class="n">Vendidas</th><th class="n">Monto (Gs.)</th><th class="n">Comisiones</th><th>Activo</th><th></th></tr></thead><tbody id="vdB"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Empresa</th><th>Teléfono</th><th class="n">% propio</th><th class="n">Operaciones</th><th class="n">Vendidas</th><th class="n">Monto</th><th class="n">Comisiones</th><th>Activo</th><th></th></tr></thead><tbody id="vdB"></tbody></table></div>
       <p class="hint" style="margin-top:10px">El «% propio» reemplaza al porcentaje general de Ajustes para esa persona (ej. un intermediario con un acuerdo distinto). Vacío = usa el general.</p></div>
   </section>
 
@@ -235,12 +235,12 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
           <div class="bar"><select id="lpT"></select><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="lpD" checked style="width:auto"> Solo disponibles</label><button class="btn" id="bLp">Ver recálculo</button></div>
           <div class="box ajprev" id="lpPrev">Elegí la torre y tocá «Ver recálculo» para comparar antes de aplicar.</div>
           <div class="mact" style="position:static"><button class="btn p" id="bLpOk" disabled>Aplicar nueva lista</button></div></div>
-        <div class="card"><h2>Importar la planilla de la gerencia <small>Excel «LISTA DE PRECIOS»</small></h2>
-          <p class="hint" style="margin-bottom:10px">Carga precios (preventa, obra, lista, contado), estados y todas las operaciones con cliente, asesor, intermediario, referidor, medio de contacto, reserva, contrato y forma de pago. Antes de grabar te muestra todo lo que encontró y lo que conviene revisar.</p>
+        <div class="card"><h2>Importar planilla <small id="xlSub">Excel «LISTA DE PRECIOS»</small></h2>
+          <p class="hint" style="margin-bottom:10px" id="xlHint">Carga precios (preventa, obra, lista, contado), estados y todas las operaciones con cliente, asesor, intermediario, referidor, medio de contacto, reserva, contrato y forma de pago. Antes de grabar te muestra todo lo que encontró y lo que conviene revisar.</p>
           <input type="file" id="xlIn" accept=".xlsx,.xls" style="margin-bottom:10px">
           <div class="box" id="xlPrev" hidden></div>
           <label style="display:flex;gap:8px;align-items:center;margin:10px 0" id="xlRepL" hidden><input type="checkbox" id="xlRep" checked style="width:auto"> Reemplazar las operaciones cargadas en el panel por las de la planilla</label>
-          <div class="mact" style="position:static"><button class="btn p" id="bXl" disabled>Importar al panel</button></div></div>
+          <div class="mact" style="position:static"><button type="button" class="btn" id="bModelo" title="Excel con todas las unidades y las columnas que el panel sabe leer">Descargar planilla modelo</button><button class="btn p" id="bXl" disabled>Importar al panel</button></div></div>
       </div>
     </div>
     <div class="grid2">
@@ -272,6 +272,7 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
     <div class="f"><label>Tipo de cambio (si es USD)</label><input id="oTC" inputmode="numeric"></div><div class="f"><label>Monto de reserva / seña</label><input id="oRes" inputmode="numeric"></div></div>
   <div class="box" id="oRef"></div>
   <h4>Plan de pago</h4>
+  <div class="chips" id="planesP" style="margin-bottom:12px"></div>
   <div class="f"><label>Forma de pago (texto, como la anotó la gerencia)</label><textarea id="oFP" rows="2"></textarea></div>
   <div class="row4"><div class="f"><label>Seña (ya cobrada)</label><input id="gS" inputmode="numeric"></div><div class="f"><label>Entrega inicial</label><input id="gE" inputmode="numeric" placeholder="monto o 20%"></div>
     <div class="f"><label>Fecha de la entrega</label><input id="gEF" type="date"></div><div class="f"><label>Contra entrega</label><input id="gCE" inputmode="numeric" placeholder="monto o 10%"></div></div>
@@ -308,18 +309,20 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
 </form></div>
 <div class="toast" id="toast"></div>
 
-<script>window.PANEL={"producto": "Panel de ventas", "marca": "Torres Pinedo", "logoTexto": "TP", "colorAcento": "#1F9CC4", "moneda": "PYG", "locale": "es-PY", "unidad": "Departamento", "grupo": "Torre", "tipologias": {"SA": {"n": "Monoambiente A"}, "SB": {"n": "Monoambiente B"}, "1A": {"n": "1 dormitorio A"}, "1B": {"n": "1 dormitorio B"}, "1C": {"n": "1 dormitorio C"}, "2D": {"n": "2 dormitorios"}, "3D": {"n": "3 dormitorios"}, "CL": {"n": "Cochera línea"}, "CN": {"n": "Cochera no techada"}, "CT": {"n": "Cochera techada"}, "CF": {"n": "Cochera frente techada"}, "CD": {"n": "Cochera frente doble"}, "CP": {"n": "Cochera planta alta"}}, "showroom": "/", "archivoUnidades": "/kta-unidades.json", "precioContado": true, "version": "2.0.0"};</script>
+<script>window.PANEL={"producto": "Panel de ventas", "marca": "Torres Pinedo", "logoTexto": "TP", "colorAcento": "#1F9CC4", "moneda": "PYG", "locale": "es-PY", "unidad": "Departamento", "grupo": "Torre", "tipologias": {"SA": {"n": "Monoambiente A"}, "SB": {"n": "Monoambiente B"}, "1A": {"n": "1 dormitorio A"}, "1B": {"n": "1 dormitorio B"}, "1C": {"n": "1 dormitorio C"}, "2D": {"n": "2 dormitorios"}, "3D": {"n": "3 dormitorios"}, "CL": {"n": "Cochera línea"}, "CN": {"n": "Cochera no techada"}, "CT": {"n": "Cochera techada"}, "CF": {"n": "Cochera frente techada"}, "CD": {"n": "Cochera frente doble"}, "CP": {"n": "Cochera planta alta"}}, "showroom": "/", "archivoUnidades": "/kta-unidades.json", "precioContado": true, "version": "2.0.0", "corto": "Deptos", "segmento": {"re": "^[TC](\\d)", "nombre": "Torre", "plural": "Torres"}, "adicional": {"re": "^C", "nombre": "Cocheras"}, "listaUSD": true, "planillaPinedo": true, "planes": [{"n": "Contado", "entrega": "100%", "cuotas": 0, "mod": "Contado"}, {"n": "Preventa · 20% + 36 cuotas + 10% contra entrega", "entrega": "20%", "cuotas": 36, "ce": "10%", "mod": "Preventa"}, {"n": "Durante obra · 20% + 24 cuotas + 10%", "entrega": "20%", "cuotas": 24, "ce": "10%", "mod": "Obra"}, {"n": "Financiación propia · 20% + 12 cuotas", "entrega": "20%", "cuotas": 12, "mod": "Financiación propia"}]};</script>
 <script>
 /* ===== Configuración del proyecto (lo único que cambia entre proyectos) ===== */
 const PANEL = window.PANEL || { producto: "Panel de ventas", marca: "Proyecto", logoTexto: "P", colorAcento: "#3B82F6", moneda: "PYG", locale: "es-PY", unidad: "Unidad", grupo: "Piso", tipologias: {}, showroom: "/", version: "2.0.0" };
 /* ========================================================================== */
+const SEG = PANEL.segmento || null, ADIC = PANEL.adicional || null, ADIC_RE = ADIC ? new RegExp(ADIC.re) : null;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LOC = PANEL.locale;
 const nf = v => Math.round(v).toLocaleString(LOC);
 const fm = (v, mo) => v == null || v === '' || isNaN(v) ? '—' : ((mo || PANEL.moneda) === 'USD' ? 'USD ' : 'Gs. ') + nf(v);
 const money = v => fm(v, PANEL.moneda);
-const corto = v => v == null ? '—' : Math.abs(v) >= 1e9 ? 'Gs. ' + (v / 1e9).toLocaleString(LOC, { maximumFractionDigits: 2 }) + ' mil M' : Math.abs(v) >= 1e6 ? 'Gs. ' + (v / 1e6).toLocaleString(LOC, { maximumFractionDigits: 0 }) + ' M' : money(v);
+const GEN = w => PANEL.femenino ? w.replace(/os$/, 'as') : w, MON = PANEL.moneda === 'USD' ? 'USD' : 'Gs.', CORTO = PANEL.corto || PANEL.unidad + 's', ADN = (PANEL.adicional || {}).nombre || 'Cocheras';
+const corto = v => v == null ? '—' : PANEL.moneda === 'USD' ? (Math.abs(v) >= 1e6 ? 'USD ' + (v / 1e6).toLocaleString(LOC, { maximumFractionDigits: 2 }) + ' M' : Math.abs(v) >= 1e4 ? 'USD ' + Math.round(v / 1e3).toLocaleString(LOC) + ' mil' : money(v)) : Math.abs(v) >= 1e9 ? 'Gs. ' + (v / 1e9).toLocaleString(LOC, { maximumFractionDigits: 2 }) + ' mil M' : Math.abs(v) >= 1e6 ? 'Gs. ' + (v / 1e6).toLocaleString(LOC, { maximumFractionDigits: 0 }) + ' M' : money(v);
 const EST = { libre: 'Disponible', reservado: 'Reservada', senado: 'Señada', vendido: 'Vendida', bloqueado: 'Bloqueada' };
 const ECON = { nueva: 'Nueva', contactado: 'Contactado', visita: 'Visita agendada', reserva: 'Reservó', cerrada: 'Compró', descartada: 'Descartada' };
 const ROL = { gerente: 'Gerente comercial', asesor: 'Asesor', empresa: 'Empresa', intermediario: 'Intermediario', referidor: 'Referidor', directorio: 'Directorio' };
@@ -347,6 +350,18 @@ $('#lLogo').innerHTML = $('#hLogo').innerHTML = logo;
 $('#lTit').textContent = PANEL.producto; $('#hTit').innerHTML = esc(PANEL.producto) + `<small>${esc(PANEL.marca)}</small>`;
 $('#bVer').href = PANEL.showroom; $('#thU').textContent = $('#thCU').textContent = $('#thVU').textContent = 'Unidad'; $('#thG').textContent = PANEL.grupo; $('#uTit').textContent = 'Unidades';
 Object.entries(ECON).forEach(([k, v]) => $('#cE').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
+(function adaptar() {
+  const PR = PANEL.precios || ['preventa', 'obra', 'lista', 'contado'], css = [];
+  [['preventa', 'precio_preventa'], ['obra', 'precio_obra'], ['contado', 'precio_contado']].forEach(([k, f]) => { if (!PR.includes(k)) css.push(`.c-${f}{display:none!important}`); });
+  const st = document.createElement('style'); st.textContent = css.join(''); document.head.appendChild(st);
+  const ocultar = sel => document.querySelectorAll(sel).forEach(e => (e.closest('.f') || e).style.display = 'none');
+  if (!PANEL.listaUSD) { ['desc_preventa', 'recargo_lista', 'desc_contado', 'redondeo_usd', 'cuotas_preventa', 'cuotas_obra', 'cuotas_propia'].forEach(k => ocultar(`[data-p="${k}"]`)); document.querySelector('#lpT').closest('.card').style.display = 'none'; }
+  if (!SEG) { ocultar('[data-p="torre_en_venta"]'); ['#vT', '#infT'].forEach(x => document.querySelector(x).style.display = 'none'); }
+  else if (!SEG.re) document.querySelector('[data-p="torre_en_venta"]').previousElementSibling.textContent = SEG.nombre + ' en venta (vacío = todas)';
+  if (!PANEL.planillaPinedo) { document.querySelector('#xlSub').textContent = 'formato de la planilla modelo';
+    document.querySelector('#xlHint').textContent = 'Para cargar todo de una vez: descargá la planilla modelo (trae todas las unidades), completá estado, cliente, asesor, intermediario, referidor, medio de contacto, reserva, monto cerrado, moneda, forma de pago y fecha de contrato, y subila acá. Antes de grabar te muestra lo que encontró.'; }
+  if (PANEL.lista) { const b = document.querySelector('#bLista'); b.hidden = false; b.title += ' (' + PANEL.lista + ')'; }
+})();
 Object.entries(ROL).forEach(([k, v]) => $('#kR').insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
 /* ---- acceso ---- */
 let SETUP = false;
@@ -367,7 +382,8 @@ $('#bOut').onclick = salir;
 $('#bQr').onclick = () => ktaQR(new URL(PANEL.showroom, location.origin).href, PANEL.marca, 'Escaneá para recorrer el showroom');
 async function importarSiFalta() {
   if (D.unidades.length) return;
-  try { const L = await api('/admin/iniciales'); if (!Array.isArray(L) || !L.length) return;
+  try { let L = await api('/admin/iniciales'); if ((!Array.isArray(L) || !L.length) && PANEL.archivoUnidades) L = await fetch(PANEL.archivoUnidades, { cache: 'no-store' }).then(r => r.json()).catch(() => []);
+    if (!Array.isArray(L) || !L.length) return;
     await api('/admin/importar', { m: 'POST', b: { unidades: L } }); await cargar(); toast(`Se cargaron ${L.length} unidades del showroom`);
   } catch (e) { toast('No se pudieron cargar las unidades iniciales: ' + e.message, 1); } }
 
@@ -376,10 +392,15 @@ async function cargar() { D = await api('/admin/todo'); P = D.parametros || {}; 
 const UM = new Map(), VU = new Map();   // unidad por id · venta activa por unidad
 const pn = k => (P[k] === '' || P[k] == null || isNaN(Number(P[k])) ? null : Number(P[k]));
 const tcDe = v => (v && v.tc) || pn('tc') || 1;
-const gs = (monto, mo, tc) => monto == null ? 0 : (mo === 'USD' ? monto * (tc || pn('tc') || 1) : monto);
+// todo se suma en la moneda del proyecto (PANEL.moneda); lo que está en la otra moneda se convierte con su tipo de cambio
+const gs = (monto, mo, tc) => { if (monto == null) return 0; mo = mo || PANEL.moneda; if (mo === PANEL.moneda) return monto; const t = tc || pn('tc') || 1; return PANEL.moneda === 'USD' ? monto / t : monto * t; };
 const gsV = v => gs(v.precio_cerrado, v.moneda, tcDe(v));
-const torreDe = id => { const m = String(id).match(/^[TC](\d)/); return m ? 'T' + m[1] : ''; };
-const esCoch = u => /^C/.test(u.id);
+// Segmento (torre / etapa) y adicionales (cocheras) según el proyecto: PANEL.segmento {re, nombre, plural} o {grupo:true, nombre, plural}; PANEL.adicional {re, nombre}
+const torreDe = id => { if (!SEG) return ''; if (SEG.re) { const m = String(id).match(new RegExp(SEG.re)); return m ? 'T' + m[1] : ''; } const u = UM.get(id); return u ? u.grupo || '' : ''; };
+const segLab = t => !SEG ? 'Todo el proyecto' : !t ? 'Todas: ' + SEG.plural.toLowerCase() : SEG.re ? SEG.nombre + ' ' + t.slice(1) : t;
+const SEGT = SEG ? 'Todas: ' + SEG.plural.toLowerCase() : 'Todo el proyecto';
+const TV = () => SEG && SEG.re ? (P.torre_en_venta || 'T1') : SEG ? (P.torre_en_venta || '') : '';
+const esCoch = u => ADIC_RE ? ADIC_RE.test(u.id) : false;
 const nomTip = t => (PANEL.tipologias[t] || {}).n || t || '—';
 const vistas = id => (D.eventos.find(e => e.unidad === id && e.tipo === 'vista') || {}).n || 0;
 const consultasU = id => (D.eventos.find(e => e.unidad === id && e.tipo === 'consulta') || {}).n || 0;
@@ -425,21 +446,21 @@ function listas() {   // sugerencias para los campos comerciales
 
 /* ===================== RESUMEN ===================== */
 function resumen() {
-  const T = P.torre_en_venta || 'T1', U = D.unidades.filter(u => torreDe(u.id) === T), Dp = U.filter(u => !esCoch(u)), Co = U.filter(u => esCoch(u));
+  const T = TV(), U = D.unidades.filter(u => !T || torreDe(u.id) === T), Dp = U.filter(u => !esCoch(u)), Co = U.filter(u => esCoch(u));
   const c = (L, e) => L.filter(u => e.includes(u.estado)).length;
-  const V = D.ventas, vT = V.filter(v => torreDe(v.unidad_id) === T);
+  const V = D.ventas, vT = V.filter(v => !T || torreDe(v.unidad_id) === T);
   const monto = vT.reduce((a, v) => a + gsV(v), 0), cob = vT.reduce((a, v) => a + gs(cobradoV(v), v.moneda, tcDe(v)), 0);
   const hoy = hoyS(), venc = D.cuotas.filter(k => vencida(k, hoy)), nConf = D.cuotas.filter(conf).length, vencGs = venc.reduce((a, k) => { const v = D.ventas.find(x => x.id === k.venta_id); return a + gs(k.monto - (k.monto_pagado || 0), v.moneda, tcDe(v)); }, 0);
   const stock = Dp.filter(u => u.estado === 'libre').reduce((a, u) => a + (precioDe(u) || 0), 0);
   const nue = D.consultas.filter(q => q.estado === 'nueva').length, rev = V.filter(v => v._al.length).length;
   $('#bNue').hidden = !nue; $('#bNue').textContent = nue; $('#bRev').hidden = !rev; $('#bRev').textContent = rev; $('#bVen').hidden = !venc.length; $('#bVen').textContent = venc.length;
-  $('#resTorre').textContent = 'Torre ' + T.slice(1); $('#tipTorre').textContent = 'Torre ' + T.slice(1);
+  $('#resTorre').textContent = segLab(T); $('#tipTorre').textContent = segLab(T);
   const k = (a, b, s, cl = '') => `<div class="kpi ${cl}"><small>${a}</small><b class="num">${b}</b><span>${s}</span></div>`;
   $('#kpis').innerHTML = [
-    k('Deptos vendidos', c(Dp, ['vendido']), `de ${Dp.length} · Torre ${T.slice(1)}`), k('Deptos reservados', c(Dp, ['reservado', 'senado']), 'reservados o señados', 'alert'),
-    k('Deptos disponibles', c(Dp, ['libre']), `${Dp.length ? Math.round(c(Dp, ['vendido', 'reservado', 'senado', 'bloqueado']) / Dp.length * 100) : 0}% comercializado`, 'good'),
-    k('Cocheras', `${c(Co, ['vendido', 'reservado', 'senado'])} / ${Co.length}`, 'vendidas o reservadas'),
-    k('Monto comercializado', corto(monto), `${vT.length} operaciones · USD al TC`), k('Stock disponible', corto(stock), 'deptos a precio de lista')].join('');
+    k(CORTO + ' ' + GEN('vendidos'), c(Dp, ['vendido']), `de ${Dp.length} · ${segLab(T)}`), k(CORTO + ' ' + GEN('reservados'), c(Dp, ['reservado', 'senado']), 'reservados o señados', 'alert'),
+    k(CORTO + ' disponibles', c(Dp, ['libre']), `${Dp.length ? Math.round(c(Dp, ['vendido', 'reservado', 'senado', 'bloqueado']) / Dp.length * 100) : 0}% comercializado`, 'good'),
+    ADIC ? k(ADN, `${c(Co, ['vendido', 'reservado', 'senado'])} / ${Co.length}`, 'vendidas o reservadas') : k('Ticket promedio', corto(vT.length ? monto / vT.length : 0), 'por operación'),
+    k('Monto comercializado', corto(monto), `${vT.length} operaciones`), k('Stock disponible', corto(stock), CORTO.toLowerCase() + ' a precio de lista')].join('');
   const kc = D.comisiones.filter(x => x._st === 'devengada').reduce((a, x) => a + gs(x.monto || 0, x.moneda, tcDe(x._v)), 0);
   const c7 = D.consultas.filter(q => Date.parse(q.ts) > Date.now() - 7 * 864e5).length;
   $('#kpis2').innerHTML = [k('Cobrado', corto(cob), monto ? Math.round(cob / monto * 100) + '% del monto' : ''), k('Cuotas vencidas', venc.length, corto(vencGs) + ' sin cobrar', venc.length ? 'bad' : ''),
@@ -479,7 +500,7 @@ function resumen() {
 function filtradasU() { const q = $('#uQ').value.trim().toLowerCase(), g = $('#uG').value, t = $('#uT').value, e = $('#uE').value;
   return D.unidades.filter(u => (!q || (u.id + ' ' + nomTip(u.tip) + ' ' + u.grupo + ' ' + ((VU.get(u.id) || {}).cliente || '')).toLowerCase().includes(q)) && (!g || u.grupo === g) && (!t || u.tip === t) && (!e || u.estado === e)); }
 function unidades() {
-  opts('#uG', 'Todas las torres', [...new Set(D.unidades.map(u => u.grupo).filter(Boolean))]);
+  opts('#uG', SEGT, [...new Set(D.unidades.map(u => u.grupo).filter(Boolean))]);
   const tv = $('#uT').value; $('#uT').innerHTML = '<option value="">Todas las tipologías</option>' + [...new Set(D.unidades.map(u => u.tip))].sort().map(t => `<option value="${esc(t)}">${esc(nomTip(t))}</option>`).join(''); $('#uT').value = tv;
   let L = filtradasU();
   const val = (u, k) => k === 'precio' ? precioDe(u) || 0 : k === 'vistas' ? vistas(u.id) : k === 'orden' ? (u.grupo + String(u.orden).padStart(4, '0')) : u[k] ?? 0;
@@ -488,7 +509,7 @@ function unidades() {
   const MAX = 400, LL = L.slice(0, MAX);
   $('#uB').innerHTML = LL.length ? LL.map(u => { const v = VU.get(u.id); return `<tr data-id="${esc(u.id)}"><td><b>${esc(u.id)}</b></td><td>${esc(u.grupo || '—')}</td><td>${esc(nomTip(u.tip))}</td><td class="n">${u.m2 ?? '—'}</td>
     <td><span class="dot e-${u.estado}"></span><select data-f="estado">${Object.entries(EST).map(([k, x]) => `<option value="${k}"${k === u.estado ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
-    <td class="n">${inp(u, 'precio_preventa')}</td><td class="n">${inp(u, 'precio_obra')}</td><td class="n"><input data-f="precio_lista" inputmode="numeric" value="${u.precio_lista != null ? nf(u.precio_lista) : ''}" placeholder="—" style="width:118px;text-align:right"></td><td class="n">${inp(u, 'precio_contado')}</td>
+    <td class="n c-precio_preventa">${inp(u, 'precio_preventa')}</td><td class="n c-precio_obra">${inp(u, 'precio_obra')}</td><td class="n"><input data-f="precio_lista" inputmode="numeric" value="${u.precio_lista != null ? nf(u.precio_lista) : ''}" placeholder="—" style="width:118px;text-align:right"></td><td class="n c-precio_contado">${inp(u, 'precio_contado')}</td>
     <td><input type="checkbox" data-f="mostrar_precio"${u.mostrar_precio ? ' checked' : ''} style="width:auto" title="Mostrar precio en el showroom"></td><td class="n">${vistas(u.id)}</td>
     <td>${v ? `<span class="hint">${esc(v.cliente || '—')}</span>` : ''}</td><td><button class="btn s" data-venta>${v ? 'Ficha' : 'Operación'}</button></td></tr>`; }).join('') + (L.length > MAX ? `<tr><td colspan="13" class="empty">Mostrando ${MAX} de ${L.length}. Usá los filtros para ver el resto.</td></tr>` : '') : '<tr><td colspan="13" class="empty">No hay unidades con ese filtro.</td></tr>';
 }
@@ -507,7 +528,7 @@ function filtradasV() { const q = $('#vQ').value.trim().toLowerCase(), e = $('#v
     && (!a || v.asesor === a || v.intermediario === a || v.referidor === a) && (!c || (v.canal || '—') === c) && (!mo || (v.modalidad || '—') === mo) && (!r || v._al.length)); }
 function ventas() {
   const V = D.ventas;
-  opts('#vT', 'Todas las torres', [...new Set(V.map(v => torreDe(v.unidad_id)))].sort(), x => 'Torre ' + x.slice(1));
+  opts('#vT', SEGT, [...new Set(V.map(v => torreDe(v.unidad_id)))].sort(), x => segLab(x));
   opts('#vA', 'Todo el equipo', [...new Set(V.flatMap(v => [v.asesor, v.intermediario, v.referidor]).filter(Boolean))].sort());
   opts('#vC', 'Todos los canales', [...new Set(V.map(v => v.canal || '—'))].sort());
   opts('#vM', 'Todas las modalidades', [...new Set(V.map(v => v.modalidad || '—'))].sort());
@@ -543,7 +564,7 @@ function abrirVenta(uid) {
   setV('#oE', v ? v.estado : 'reservado'); setV('#oF', v ? v.fecha : hoyS()); setV('#oFC', v && v.fecha_contrato); setV('#oMo', v ? v.modalidad || '' : 'Preventa');
   setV('#oC', v && v.cliente); setV('#oD', v && v.documento); setV('#oT', v && v.telefono); setV('#oM', v && v.email); setV('#oG', v && v.grupo);
   setV('#oA', v && (v.asesor || v.vendedor)); setV('#oI', v && v.intermediario); setV('#oR', v && v.referidor); setV('#oCa', v && v.canal);
-  setV('#oMon', v ? v.moneda || 'PYG' : 'PYG'); setV('#oP', v ? nf(v.precio_cerrado || 0) : (u.precio_preventa ? nf(u.precio_preventa) : precioDe(u) ? nf(precioDe(u)) : ''));
+  setV('#oMon', v ? v.moneda || PANEL.moneda : PANEL.moneda); setV('#oP', v ? nf(v.precio_cerrado || 0) : (u.precio_preventa ? nf(u.precio_preventa) : precioDe(u) ? nf(precioDe(u)) : ''));
   setV('#oTC', v && v.moneda === 'USD' ? nf(v.tc || pn('tc') || 0) : ''); setV('#oRes', v && v.monto_reserva != null ? nf(v.monto_reserva) : '');
   setV('#oFP', v && v.forma_pago); setV('#oO', v && v.notas); setV('#oRev', v && v.revisar);
   PLAN = v ? cuotasDe(v.id).map(c => Object.assign({}, c)) : [];
@@ -555,7 +576,7 @@ function abrirVenta(uid) {
 function refPrecio() { const u = UM.get(VID), mo = $('#oMon').value, tc = pInt($('#oTC').value) || pn('tc') || 1, p = pInt($('#oP').value) || 0, pg = mo === 'USD' ? p * tc : p;
   const L = [['Preventa', u.precio_preventa], ['Durante obra', u.precio_obra], ['Lista', u.precio_lista], ['Contado', u.precio_contado]].filter(x => x[1]);
   const lista = u.precio_lista;
-  $('#oRef').innerHTML = `<div class="k"><span>Precios de la unidad (Gs.)</span><b>${L.map(([n, x]) => n + ' ' + nf(x)).join(' · ') || 'sin precios cargados'}</b></div>` + (p ? `<div class="k"><span>Monto cerrado en Gs.${mo === 'USD' ? ' (USD × ' + nf(tc) + ')' : ''}</span><b>${money(pg)}${lista ? ` · ${pg <= lista ? '−' : '+'}${Math.abs(Math.round((1 - pg / lista) * 1000) / 10)}% vs lista` : ''}${u.m2 ? ` · ${money(pg / u.m2)}/m²` : ''}</b></div>` : ''); }
+  $('#oRef').innerHTML = `<div class="k"><span>Precios de la unidad (${MON})</span><b>${L.map(([n, x]) => n + ' ' + nf(x)).join(' · ') || 'sin precios cargados'}</b></div>` + (p ? `<div class="k"><span>Monto cerrado en ${MON}${mo !== PANEL.moneda ? ' (TC ' + nf(tc) + ')' : ''}</span><b>${money(pg)}${lista ? ` · ${pg <= lista ? '−' : '+'}${Math.abs(Math.round((1 - pg / lista) * 1000) / 10)}% vs lista` : ''}${u.m2 ? ` · ${money(pg / u.m2)}/m²` : ''}</b></div>` : ''); }
 ['#oP', '#oMon', '#oTC'].forEach(s => $(s).addEventListener('input', () => { refPrecio(); pintarPlan(); }));
 $('#oMon').addEventListener('change', () => { if ($('#oMon').value === 'PYG') $('#oTC').value = ''; else if (!$('#oTC').value) $('#oTC').value = nf(pn('tc') || 0); });
 function pctOMonto(s, base) { s = String(s || '').trim(); if (!s) return 0; if (/%$/.test(s)) return Math.round(base * parseFloat(s.replace(',', '.')) / 100); return pInt(s) || 0; }
@@ -581,6 +602,21 @@ function grupoBase() { const P0 = pInt($('#oP').value) || 0, g = $('#oG').value.
   const otras = D.ventas.filter(o => o.grupo === g && o.unidad_id !== VID && o.moneda === $('#oMon').value && !cuotasDe(o.id).length);
   return P0 + otras.reduce((a, o) => a + (o.precio_cerrado || 0), 0); }
 $('#bGen').onclick = generarPlan;
+/* ---- planes rápidos del proyecto (PANEL.planes): completan los campos y arman el plan ---- */
+(PANEL.planes || []).forEach((p, i) => $('#planesP').insertAdjacentHTML('beforeend', `<button type="button" class="chip" data-pl="${i}" title="${esc(p.t || '')}">${esc(p.n)}</button>`));
+if (!(PANEL.planes || []).length) $('#planesP').remove();
+$('#planesP') && $('#planesP').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; const p = PANEL.planes[+b.dataset.pl];
+  $$('#planesP .chip').forEach(x => x.classList.toggle('on', x === b));
+  if (p.mod) $('#oMo').value = p.mod;
+  if (p.ah) { const P0 = pInt($('#oP').value) || 0; if (!P0) return toast('Primero cargá el monto cerrado', 1); const f0 = $('#gCF').value || addM($('#oF').value || hoyS(), 1), q = p.ah.cuota, m = Math.min(p.ah.meses, Math.floor(P0 / q)), L = [];
+    for (let i = 0; i < m; i++) L.push({ concepto: (p.ah.nombre || 'Cuota') + ' ' + (i + 1) + '/' + m, fecha: addM(f0, i), monto: q });
+    if (P0 - q * m > 0) L.push({ concepto: p.ah.saldo || 'Saldo (crédito)', fecha: addM(f0, m), monto: P0 - q * m });
+    PLAN = [...PLAN.filter(c => c.id && (c.pagado || c.monto_pagado)), ...L]; pintarPlan(); return toast('Plan armado: revisalo y tocá Guardar'); }
+  $('#gE').value = p.entrega ?? ''; $('#gCE').value = p.ce ?? ''; $('#gPer').value = String(p.per || 1); $('#gRf').value = '';
+  let n = p.cuotas ?? 0;
+  if (n === 'hasta_entrega') { const ent = P.fecha_entrega_obra, f1 = $('#gCF').value || addM($('#gEF').value || $('#oF').value || hoyS(), 1);
+    if (!ent) return toast('Cargá la fecha de entrega de obra en Ajustes', 1); n = 0; while (addM(f1, n) < ent && n < 360) n++; n = Math.max(1, n); }
+  $('#gN').value = n; generarPlan(); });
 $('#bAdd').onclick = () => { PLAN.push({ concepto: 'Cuota', fecha: PLAN.length ? addM(PLAN[PLAN.length - 1].fecha || hoyS(), 1) : hoyS(), monto: 0 }); pintarPlan(); };
 function pintarPlan() { const mo = $('#oMon').value, hoy = hoyS();
   $('#pB').innerHTML = PLAN.length ? PLAN.map((c, i) => { const cob = c.monto_pagado || 0, lock = cob > 0;
@@ -693,7 +729,7 @@ function cobranzas() { const hoy = hoyS(), mes = hoy.slice(0, 7);
   const meses = [...Array(12)].map((_, i) => addM(hoy.slice(0, 7) + '-01', i).slice(0, 7));
   const fl = meses.map(m => pend.filter(x => (x.c.fecha || '').startsWith(m) || (m === meses[0] && x.c.fecha && x.c.fecha < hoy)).reduce((a, { c, v }) => a + gs(saldo(c), v.moneda, tcDe(v)), 0)), mx = Math.max(1, ...fl);
   $('#flujo').innerHTML = fl.map((x, i) => `<div title="${mesTxt(meses[i])}: ${money(x)}"><span>${x ? Math.round(x / 1e6) : ''}</span><i style="height:${Math.max(2, x / mx * 90)}px"></i><span>${MES[+meses[i].slice(5) - 1].slice(0, 3)}</span></div>`).join('');
-  $('#flujoT').textContent = `En millones de Gs. (USD al tipo de cambio). El primer mes incluye lo vencido. Total 12 meses: ${corto(fl.reduce((a, b) => a + b, 0))}.`;
+  $('#flujoT').textContent = `En millones de ${MON} (la otra moneda al tipo de cambio). El primer mes incluye lo vencido. Total 12 meses: ${corto(fl.reduce((a, b) => a + b, 0))}.`;
   $('#ultPag').innerHTML = D.pagos.length ? D.pagos.slice(0, 40).map(p => { const v = D.ventas.find(x => x.id === p.venta_id) || {}, c = D.cuotas.find(x => x.id === p.cuota_id) || {};
     return `<li><span><b>${esc(v.unidad_id)}</b> · ${esc(v.cliente || '')}<div class="hint">${esc(c.concepto || '')} · ${esc(p.medio || '')}${p.comprobante ? ' · ' + esc(p.comprobante) : ''}</div></span><span class="num" style="text-align:right">${fm(p.monto, v.moneda)}<div class="hint">${fd(p.fecha)} <a href="#" data-delp="${p.id}" class="hint" style="color:var(--no)">anular</a></div></span></li>`; }).join('') : '<li class="empty">Todavía no hay cobros registrados.</li>';
 }
@@ -727,7 +763,7 @@ function comisiones() { const q = $('#kQ').value.trim().toLowerCase(), r = $('#k
     <td class="n"><input data-kf="pct" value="${k.pct ?? ''}" placeholder="definir" inputmode="decimal" style="width:76px;text-align:right"></td><td class="n">${fm(k.base, k.moneda)}</td><td class="n"><b>${k.monto != null ? fm(k.monto, k.moneda) : '—'}</b></td><td>${stK(k)}</td>
     <td>${k.estado === 'pagada' ? `<button class="btn s" data-kp="0">Desmarcar</button>` : `<button class="btn s ok" data-kp="1"${k.monto == null ? ' disabled' : ''}>Marcar pagada</button>`}</td></tr>`).join('') : '<tr><td colspan="10" class="empty">Sin comisiones con este filtro.</td></tr>';
   const tg = K.reduce((a, k) => a + gs(k.monto || 0, k.moneda, tcDe(k._v)), 0);
-  $('#kF').innerHTML = K.length ? `<tr><td colspan="7">${K.length} líneas · total en Gs. (USD al TC)</td><td class="n">${money(tg)}</td><td colspan="2"></td></tr>` : '';
+  $('#kF').innerHTML = K.length ? `<tr><td colspan="7">${K.length} líneas · total en ${MON} (la otra moneda al TC)</td><td class="n">${money(tg)}</td><td colspan="2"></td></tr>` : '';
   const B = {}; D.comisiones.filter(k => k._v).forEach(k => { const key = k.beneficiario + '|' + k.rol; const b = B[key] = B[key] || { n: k.beneficiario, r: k.rol, ops: new Set(), dv: 0, pp: 0, pg: 0 };
     b.ops.add(k.venta_id); const x = gs(k.monto || 0, k.moneda, tcDe(k._v)); if (k._st === 'pagada') b.pg += x; else if (k._st === 'devengada') b.pp += x; else if (k._st === 'devengar') b.dv += x; });
   $('#kS').innerHTML = Object.values(B).sort((a, b) => (b.pp + b.dv) - (a.pp + a.dv)).map(b => `<tr><td><b>${esc(b.n)}</b></td><td>${ROL[b.r] || b.r}</td><td class="n">${b.ops.size}</td><td class="n">${money(b.dv)}</td><td class="n">${money(b.pp)}</td><td class="n">${money(b.pg)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">—</td></tr>';
@@ -820,15 +856,15 @@ const CSSDOC = `@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:12px
  .bar{height:10px;background:#eee;border-radius:5px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
  @media print{body{background:#fff}.doc{padding:0;max-width:none}.pb{display:none}h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}}`;
 function informe(ym, T, conNombres) {
-  const R = informeDatos(ym, T), tn = T ? 'Torre ' + T.slice(1) : 'Todas las torres', pc = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
+  const R = informeDatos(ym, T), tn = T ? segLab(T) : SEGT, pc = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
   const cli = v => conNombres ? esc(v.cliente || '—') : '•••';
   const mx = Math.max(1, ...R.meses.map(x => Math.max(x.r, x.c)));
   const tabla = (L, cols) => `<table><tr>${cols.map(c => `<th${c[2] ? ' class="n"' : ''}>${c[0]}</th>`).join('')}</tr>${L.map(x => `<tr>${cols.map(c => `<td${c[2] ? ' class="n"' : ''}>${c[1](x)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="note">Sin datos</td></tr>`}</table>`;
   const h = `<div class="doc"><div class="hd"><div><b>${esc(PANEL.marca)}</b><small>Informe comercial para el directorio · ${tn}</small></div><div class="r"><b style="font-size:15px;color:#111">${mesTxt(ym)}</b>Generado el ${new Date().toLocaleDateString(LOC)} desde el panel de ventas</div></div>
   <h3>1 · Resumen ejecutivo</h3>
-  <div class="k"><div><small>Deptos vendidos</small><b>${R.dVend}</b><span>de ${R.Dp.length} (${pc(R.dVend, R.Dp.length)})</span></div><div><small>Deptos reservados</small><b>${R.dRes}</b><span>${pc(R.dRes, R.Dp.length)} del total</span></div><div><small>Deptos disponibles</small><b>${R.dLib}</b><span>${pc(R.dLib, R.Dp.length)} · ${corto(R.stock)} a lista</span></div><div><small>Cocheras</small><b>${R.cVend + R.cRes} / ${R.Co.length}</b><span>${R.cVend} vendidas · ${R.cRes} reservadas</span></div></div>
+  <div class="k"><div><small>${CORTO} ${GEN('vendidos')}</small><b>${R.dVend}</b><span>de ${R.Dp.length} (${pc(R.dVend, R.Dp.length)})</span></div><div><small>${CORTO} ${GEN('reservados')}</small><b>${R.dRes}</b><span>${pc(R.dRes, R.Dp.length)} del total</span></div><div><small>${CORTO} disponibles</small><b>${R.dLib}</b><span>${pc(R.dLib, R.Dp.length)} · ${corto(R.stock)} a lista</span></div><div><small>Cocheras</small><b>${R.cVend + R.cRes} / ${R.Co.length}</b><span>${R.cVend} vendidas · ${R.cRes} reservadas</span></div></div>
   <div class="k"><div><small>Reservas del mes</small><b>${R.resMes.length}</b><span>${corto(R.montoMes)}</span></div><div><small>Contratos firmados del mes</small><b>${R.conMes.length}</b><span>${corto(R.montoCon)}</span></div><div><small>Monto comercializado acumulado</small><b>${corto(R.monto)}</b><span>${R.V.length} operaciones${R.usd.length ? ' · ' + R.usd.length + ' en USD al TC' : ''}</span></div><div><small>Precio promedio cerrado</small><b>${R.pm2 ? corto(R.pm2) : '—'}/m²</b><span>${R.descL != null ? (R.descL >= 0 ? '−' : '+') + Math.abs(Math.round(R.descL * 10) / 10) + '% vs lista' : ''}</span></div></div>
-  <div class="bar" title="Avance comercial deptos"><i style="width:${pc(R.dVend, R.Dp.length)};background:#ef4444"></i><i style="width:${pc(R.dRes, R.Dp.length)};background:#f59e0b"></i><i style="width:${pc(R.dLib, R.Dp.length)};background:#10b981"></i></div>
+  <div class="bar" title="Avance comercial"><i style="width:${pc(R.dVend, R.Dp.length)};background:#ef4444"></i><i style="width:${pc(R.dRes, R.Dp.length)};background:#f59e0b"></i><i style="width:${pc(R.dLib, R.Dp.length)};background:#10b981"></i></div>
   <p class="note">Avance por superficie: ${Math.round(R.m2Com)} de ${Math.round(R.m2Tot)} m² comercializados (${pc(R.m2Com, R.m2Tot)}). Rojo vendidos · ámbar reservados · verde disponibles.</p>
   <h3>2 · Evolución de los últimos 6 meses</h3>
   <div class="bars">${R.meses.map(x => `<div><span>${x.r}/${x.c}</span><div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:80px"><i class="r" style="width:16px;height:${x.r / mx * 78 + 2}px"></i><i style="width:16px;height:${x.c / mx * 78 + 2}px"></i></div><span>${MES[+x.m.slice(5) - 1].slice(0, 3)} ${x.m.slice(2, 4)}</span></div>`).join('')}</div>
@@ -847,30 +883,30 @@ function informe(ym, T, conNombres) {
     <h3>9 · Showroom web</h3><table><tr><td>Fichas de unidades vistas</td><td class="n">${R.vistas}</td></tr><tr><td>Consultas recibidas por la web</td><td class="n">${R.consW}</td></tr><tr><td>Modalidades (acumulado)</td><td class="n">${R.porMod.map(x => esc(x.k) + ' ' + x.n).join(' · ')}</td></tr></table></div></div>
   <h3>10 · Puntos a resolver</h3>
   ${R.alertas.length ? `<ul class="al">${R.alertas.slice(0, 25).map(v => `<li><b>${esc(v.unidad_id)}</b> · ${cli(v)}: ${esc(v._al.join(' · '))}</li>`).join('')}${R.alertas.length > 25 ? `<li>y ${R.alertas.length - 25} más (ver panel)</li>` : ''}</ul>` : '<p class="note">Sin pendientes.</p>'}
-  <p class="note" style="margin-top:14px">Montos en guaraníes; las operaciones en dólares se convierten con su tipo de cambio (o el de Ajustes: Gs. ${nf(pn('tc') || 0)}). Fuente: panel de ventas de ${esc(PANEL.marca)}, datos al momento de generar el informe.</p>
+  <p class="note" style="margin-top:14px">Montos en ${PANEL.moneda === 'USD' ? 'dólares' : 'guaraníes'}; las operaciones en la otra moneda se convierten con su tipo de cambio (o el de Ajustes: Gs. ${nf(pn('tc') || 0)} por USD). Fuente: panel de ventas de ${esc(PANEL.marca)}, datos al momento de generar el informe.</p>
   <div class="pb"><button onclick="print()">Imprimir / guardar PDF</button></div></div>`;
   return h;
 }
 function informePrev() {
   const hoy = hoyS(), ms = [...Array(18)].map((_, i) => addM(hoy.slice(0, 7) + '-01', -i).slice(0, 7));
   const mv = $('#infM').value; $('#infM').innerHTML = ms.map(m => `<option value="${m}">${mesTxt(m)}</option>`).join(''); $('#infM').value = mv || ms[0];
-  const tv = $('#infT').value; $('#infT').innerHTML = `<option value="">Todas las torres</option>` + [...new Set(D.unidades.map(u => torreDe(u.id)))].sort().map(t => `<option value="${t}">Torre ${t.slice(1)}</option>`).join(''); $('#infT').value = tv || P.torre_en_venta || 'T1';
+  const tv = $('#infT').value; $('#infT').innerHTML = `<option value="">${SEGT}</option>` + [...new Set(D.unidades.map(u => torreDe(u.id)))].sort().map(t => `<option value="${t}">${segLab(t)}</option>`).join(''); $('#infT').value = tv || TV();
   const R = informeDatos($('#infM').value, $('#infT').value);
-  $('#infPrev').innerHTML = `<div class="k"><span>Reservas del mes</span><b>${R.resMes.length} · ${corto(R.montoMes)}</b></div><div class="k"><span>Contratos firmados del mes</span><b>${R.conMes.length} · ${corto(R.montoCon)}</b></div><div class="k"><span>Avance deptos</span><b>${R.dVend} vendidos · ${R.dRes} reservados · ${R.dLib} disponibles</b></div><div class="k"><span>Cobrado en el mes</span><b>${money(R.cobMes)}</b></div><div class="k"><span>Vencido</span><b>${money(R.vencido)}</b></div><div class="k"><span>Puntos a resolver</span><b>${R.alertas.length}</b></div>
+  $('#infPrev').innerHTML = `<div class="k"><span>Reservas del mes</span><b>${R.resMes.length} · ${corto(R.montoMes)}</b></div><div class="k"><span>Contratos firmados del mes</span><b>${R.conMes.length} · ${corto(R.montoCon)}</b></div><div class="k"><span>Avance</span><b>${R.dVend} ${GEN('vendidos')} · ${R.dRes} ${GEN('reservados')} · ${R.dLib} disponibles</b></div><div class="k"><span>Cobrado en el mes</span><b>${money(R.cobMes)}</b></div><div class="k"><span>Vencido</span><b>${money(R.vencido)}</b></div><div class="k"><span>Puntos a resolver</span><b>${R.alertas.length}</b></div>
     <p class="hint" style="margin-top:8px">El informe tiene 10 secciones: resumen ejecutivo, evolución 6 meses, operaciones del mes, canales, equipo, stock por tipología, cobranzas, comisiones, showroom web y puntos a resolver.</p>`; }
 ['#infM', '#infT'].forEach(s => $(s).addEventListener('change', informePrev));
 $('#bInf').onclick = () => { const w = open('', '_blank'); if (!w) return toast('Permití las ventanas emergentes para ver el informe', 1);
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe directorio · ${esc(PANEL.marca)} · ${mesTxt($('#infM').value)}</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>${CSSDOC}</style></head><body>${informe($('#infM').value, $('#infT').value, $('#infC').checked)}</body></html>`); w.document.close(); };
 $('#bInfX').onclick = () => { const R = informeDatos($('#infM').value, $('#infT').value); if (!window.XLSX) return toast('Cargando, probá en un segundo');
   const wb = XLSX.utils.book_new(), add = (n, f) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(f.length ? f : [{ '': 'Sin datos' }]), n);
-  add('Resumen', [{ Mes: mesTxt(R.ym), Torre: R.T || 'Todas', 'Deptos vendidos': R.dVend, 'Deptos reservados': R.dRes, 'Deptos disponibles': R.dLib, 'Cocheras vendidas': R.cVend, 'Cocheras reservadas': R.cRes, 'Reservas del mes': R.resMes.length, 'Monto reservas del mes (Gs.)': Math.round(R.montoMes), 'Contratos del mes': R.conMes.length, 'Monto contratos del mes (Gs.)': Math.round(R.montoCon), 'Monto acumulado (Gs.)': Math.round(R.monto), 'Cobrado en el mes (Gs.)': Math.round(R.cobMes), 'Vencido (Gs.)': Math.round(R.vencido), 'Comisiones por pagar (Gs.)': Math.round(R.kPorPagar) }]);
-  add('Operaciones del mes', R.Vm.map(filaV)); add('Canales', R.porCanal.map(x => ({ Canal: x.k, Operaciones: x.n, Vendidas: x.vend, 'Monto (Gs.)': Math.round(x.g) }))); add('Equipo', R.porAsesor.map(x => ({ Asesor: x.k, Operaciones: x.n, Vendidas: x.vend, 'Monto (Gs.)': Math.round(x.g) })));
-  add('Stock', R.porTip.map(x => ({ Tipología: nomTip(x.t), Total: x.tot, Vendidas: x.ven, Reservadas: x.res, Disponibles: x.lib, 'Stock a lista (Gs.)': x.stock })));
+  add('Resumen', [{ Mes: mesTxt(R.ym), [SEG ? SEG.nombre : 'Alcance']: segLab(R.T), [CORTO + ' ' + GEN('vendidos')]: R.dVend, [CORTO + ' ' + GEN('reservados')]: R.dRes, [CORTO + ' disponibles']: R.dLib, [ADN + ' vendidas']: R.cVend, [ADN + ' reservadas']: R.cRes, 'Reservas del mes': R.resMes.length, ['Monto reservas del mes (' + MON + ')']: Math.round(R.montoMes), 'Contratos del mes': R.conMes.length, ['Monto contratos del mes (' + MON + ')']: Math.round(R.montoCon), ['Monto acumulado (' + MON + ')']: Math.round(R.monto), ['Cobrado en el mes (' + MON + ')']: Math.round(R.cobMes), ['Vencido (' + MON + ')']: Math.round(R.vencido), ['Comisiones por pagar (' + MON + ')']: Math.round(R.kPorPagar) }]);
+  add('Operaciones del mes', R.Vm.map(filaV)); add('Canales', R.porCanal.map(x => ({ Canal: x.k, Operaciones: x.n, Vendidas: x.vend, ['Monto (' + MON + ')']: Math.round(x.g) }))); add('Equipo', R.porAsesor.map(x => ({ Asesor: x.k, Operaciones: x.n, Vendidas: x.vend, ['Monto (' + MON + ')']: Math.round(x.g) })));
+  add('Stock', R.porTip.map(x => ({ Tipología: nomTip(x.t), Total: x.tot, Vendidas: x.ven, Reservadas: x.res, Disponibles: x.lib, ['Stock a lista (' + MON + ')']: x.stock })));
   XLSX.writeFile(wb, `${PANEL.marca} - Informe ${R.ym}.xlsx`); toast('Excel descargado'); };
 
 /* ===================== AJUSTES ===================== */
 function ajustes() { $$('#fPar [data-p]').forEach(i => { if (document.activeElement !== i) i.value = P[i.dataset.p] ?? ''; }); $('#redU').textContent = P.redondeo_usd || '100';
-  const tv = $('#lpT').value; $('#lpT').innerHTML = [...new Set(D.unidades.map(u => torreDe(u.id)))].sort().map(t => `<option value="${t}">Torre ${t.slice(1)}</option>`).join('') + '<option value="*">Todas las torres</option>'; $('#lpT').value = tv || P.torre_en_venta || 'T1'; }
+  const tv = $('#lpT').value; $('#lpT').innerHTML = [...new Set(D.unidades.map(u => torreDe(u.id)))].sort().map(t => `<option value="${t}">${segLab(t)}</option>`).join('') + `<option value="*">${SEGT}</option>`; $('#lpT').value = tv || TV(); }
 $('#fPar').onsubmit = async ev => { ev.preventDefault(); const b = {}; $$('#fPar [data-p]').forEach(i => b[i.dataset.p] = i.value.trim().replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
   try { await api('/admin/parametros', { m: 'PUT', b }); toast('Parámetros guardados'); await cargar(); } catch (e) { toast(e.message, 1); } };
 $('#bRecK').onclick = async () => { const L = D.ventas; if (!confirm(`¿Recalcular las comisiones no pagadas de ${L.length} operaciones con los porcentajes actuales? Las pagadas no se tocan.`)) return;
@@ -902,6 +938,7 @@ const limpio = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 const tit = s => limpio(s).toLowerCase().replace(/(^|[\s-])([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(E\.a\.s|S\.a)\b/gi, x => x.toUpperCase());
 function excelFecha(x) { if (x == null || x === '') return null; if (x instanceof Date) return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
   if (typeof x === 'number') { const d = new Date(Math.round((x - 25569) * 864e5)); return d.toISOString().slice(0, 10); }
+  const iso = String(x).match(/^\s*(\d{4})-(\d{2})-(\d{2})/); if (iso) return iso[1] + '-' + iso[2] + '-' + iso[3];
   const m = String(x).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); } return null; }
 // convierte «20.000.000.-», «$1.000», «Gs. 54.000.000» en {monto, moneda}
 function montoTxt(s) { const t = String(s ?? ''); if (typeof s === 'number') return { monto: Math.round(s), moneda: null }; const n = t.match(/(\$|u\$s|usd|gs\.?)?\s*(\d{1,3}(?:[.,]\d{3})+|\d+)/i); if (!n) return null;
@@ -950,40 +987,47 @@ $('#xlIn').onchange = async () => { const f = $('#xlIn').files[0]; if (!f) retur
   try { const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true }); XL = leerPlanilla(wb); XL.archivo = f.name; mostrarXL(); } catch (e) { toast('No se pudo leer el Excel: ' + e.message, 1); } };
 function leerPlanilla(wb) {
   const U = [], V = [], W = [], VD = new Map(); let filas = 0;
-  wb.SheetNames.forEach(sn => { const A = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null }); let H = null;
+  let hecha = false;   // se lee la primera hoja con la tabla (las demás hojas del respaldo no se importan)
+  wb.SheetNames.forEach(sn => { if (hecha) return; const A = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null }); let H = null; const f0 = filas;
     A.forEach((r, i) => { const up = r.map(x => limpio(x).toUpperCase());
-      if (up.includes('TORRE') && up.includes('ID')) { H = {}; up.forEach((h, j) => { if (h) H[h.replace(/\s+/g, ' ')] = j; }); return; }
+      if ((up.includes('TORRE') && up.includes('ID')) || up.includes('UNIDAD')) { H = {}; up.forEach((h, j) => { if (h) H[h.replace(/\s+/g, ' ')] = j; }); H.__gen = !up.includes('TORRE'); return; }
       if (!H) return; const g = k => { const j = Object.keys(H).find(h => h.startsWith(k)); return j != null ? r[H[j]] : null; };
-      const torre = limpio(g('TORRE')), idx = limpio(g('ID')), tipo = limpio(g('TIPO')).toUpperCase();
-      if (!/^T\d$/i.test(torre) || !idx || !/DEPARTAMENTO|COCHERA/.test(tipo)) return; filas++;
-      const n = torre[1], coch = /COCHERA/.test(tipo), id = coch ? 'C' + n + '-' + idx : (/^00\d$/.test(idx) ? 'T' + n + '-PB' + idx.slice(1) : 'T' + n + '-' + idx);
-      const tipT = limpio(g('TIPOLOG')).toUpperCase().replace(/\s*CON PATIO\s*/, '').trim();
+      let id, n = '', coch = false, tipT = limpio(g('TIPOLOG')).toUpperCase().replace(/\s*CON PATIO\s*/, '').trim();
+      if (H.__gen) { id = limpio(g('UNIDAD')); if (!id || !/^[\w.-]{1,16}$/.test(id)) return; filas++; coch = esCoch({ id });
+        const tk = Object.keys(PANEL.tipologias).find(k => k.toUpperCase() === tipT || (PANEL.tipologias[k].n || '').toUpperCase() === tipT); if (tk) tipT = tk; }
+      else { const torre = limpio(g('TORRE')), idx = limpio(g('ID')), tipo = limpio(g('TIPO')).toUpperCase();
+        if (!/^T\d$/i.test(torre) || !idx || !/DEPARTAMENTO|COCHERA/.test(tipo)) return; filas++;
+        n = torre[1]; coch = /COCHERA/.test(tipo); id = coch ? 'C' + n + '-' + idx : (/^00\d$/.test(idx) ? 'T' + n + '-PB' + idx.slice(1) : 'T' + n + '-' + idx); }
       const est = { RESERVADO: 'reservado', 'SEÑADO': 'senado', SENADO: 'senado', VENDIDO: 'vendido', BLOQUEADO: 'bloqueado' }[limpio(g('ESTADO')).toUpperCase()] || 'libre';
-      const ex = UM.get(id), u = { id, grupo: ex ? ex.grupo : (coch ? 'Cocheras Torre ' : 'Torre ') + n, orden: ex ? ex.orden : i, tip: ex ? ex.tip : (TIPMAP[tipT] || tipT.slice(0, 6)), m2: +g('SUPERFICIE') || (ex && ex.m2) || null, estado: est,
-        precio_preventa: +g('PRECIO PREVENTA (GS') || null, precio_obra: +g('PRECIO DURANTE OBRA (GS') || null, precio_lista: +g('PRECIO LISTA (GS') || null, precio_contado: +g('PRECIO CONTADO (GS') || null, usd_obra: +g('PRECIO DURANTE OBRA (USD') || null };
+      const pr = k => H.__gen ? (pInt(g(k)) || null) : (+g(k + ' (GS') || null), exP = k => ex ? ex[k] ?? null : null;
+      const ex = UM.get(id), u = { id, grupo: ex ? ex.grupo : H.__gen ? limpio(g(String(PANEL.grupo).toUpperCase())) || '' : (coch ? 'Cocheras Torre ' : 'Torre ') + n, orden: ex ? ex.orden : i, tip: ex && !H.__gen ? ex.tip : (TIPMAP[tipT] || tipT.slice(0, 6) || (ex && ex.tip)), m2: +g('SUPERFICIE') || (ex && ex.m2) || null, estado: est,
+        precio_preventa: pr('PRECIO PREVENTA') ?? exP('precio_preventa'), precio_obra: pr('PRECIO DURANTE OBRA') ?? exP('precio_obra'), precio_lista: pr('PRECIO LISTA') ?? exP('precio_lista'), precio_contado: pr('PRECIO CONTADO') ?? exP('precio_contado'), usd_obra: H.__gen ? exP('usd_obra') : (+g('PRECIO DURANTE OBRA (USD') || null) };
       U.push(u); if (est === 'libre') return;
+      if (H.__gen && !['NOMBRE DEL CLIENTE', 'MONTO CERRADO', 'NOMBRE DEL ASESOR', 'INTERMEDIARIO', 'FECHA DE RESERVA'].some(k => limpio(g(k)))) return;   // estado sin datos de operación: solo se actualiza la unidad
       // ---- operación ----
       const al = [];
       const cliente = tit(g('NOMBRE DEL CLIENTE')), inter = tit(g('INTERMEDIARIO')), asesor = tit(g('NOMBRE DEL ASESOR')), ref = tit(g('NOMBRE DEL REFERIDOR'));
       const mc = montoTxt(g('MONTO CERRADO')), mr = montoTxt(g('MONTO DE RESERVA'));
-      let mon = 'PYG'; if (mc && (mc.moneda === 'USD' || mc.monto < 5e6)) mon = 'USD';
+      let mon = 'PYG'; const monT = limpio(g('MONEDA')).toUpperCase();
+      if (H.__gen) mon = /USD|U\$S|DOLAR|DÓLAR/.test(monT) ? 'USD' : /PYG|GS|GUARAN/.test(monT) ? 'PYG' : (mc && mc.moneda) || PANEL.moneda;
+      else if (mc && (mc.moneda === 'USD' || mc.monto < 5e6)) mon = 'USD';
       const fR = excelFecha(g('FECHA DE RESERVA')), fC = excelFecha(g('FECHA DE CONTRATO')), canalT = limpio(g('MEDIO DE CONTACTO')).toUpperCase(), fp = limpio(g('FORMA DE PAGO'));
       if (!cliente) al.push('sin cliente (bloqueo' + (inter ? ' de ' + inter : '') + ')');
       if (!mc) al.push('sin monto cerrado');
       if (fR && (fR < '2025-01-01' || fR > addM(hoyS(), 2))) al.push('fecha de reserva dudosa en la planilla (' + fd(fR) + ')');
       if (est === 'vendido' && !fC) al.push('vendida sin fecha de contrato');
-      let reserva = mr ? mr.monto : null, monRes = mr && mr.moneda === 'USD' ? 'USD' : (mr && mr.monto < 1e5 ? 'USD' : 'PYG');
+      let reserva = mr ? mr.monto : null, monRes = H.__gen ? (mr && mr.moneda) || mon : mr && mr.moneda === 'USD' ? 'USD' : (mr && mr.monto < 1e5 ? 'USD' : 'PYG');
       // plan: solo si el texto tiene cuotas o entregas y no remite a otra unidad
       let cuotas = [];
       const remite = /(esta|está)\s+en\s+(el|la)|es de la unidad|aplica para la unidad|fusionad/i.test(fp);
       if (fp && !remite) { const pl = planDeTexto(fp, mc ? mc.monto : 0, mon, fR || fC || hoyS()); if (pl.L.length) { cuotas = pl.L; al.push('plan armado desde el texto de la planilla: revisar fechas y montos'); } }
       if (!fp) al.push('sin forma de pago en la planilla');
       if (asesor) VD.set('asesor|' + asesor, { tipo: 'asesor', nombre: asesor }); if (inter) VD.set('intermediario|' + inter, { tipo: 'intermediario', nombre: inter, empresa: inter.includes(' - ') ? inter.split(' - ')[0] : '' }); if (ref) VD.set('referidor|' + ref, { tipo: 'referidor', nombre: ref });
-      V.push({ unidad_id: id, estado: est, cliente: cliente || ('(sin nombre)' + (inter ? ' · bloqueo ' + inter : '')), fecha: fR, fecha_contrato: fC, precio_cerrado: mc ? mc.monto : null, moneda: mon, tc: mon === 'USD' ? (pn('tc') || null) : null,
+      V.push({ unidad_id: id, estado: est, cliente: cliente || ('(sin nombre)' + (inter ? ' · bloqueo ' + inter : '')), fecha: fR, fecha_contrato: fC, precio_cerrado: mc ? mc.monto : null, moneda: mon, tc: mon !== PANEL.moneda || mon === 'USD' ? (pInt(g('TC')) || pn('tc') || null) : null,
         monto_reserva: reserva, moneda_reserva: monRes, modalidad: limpio(g('CIERRE EN')) || '', asesor, intermediario: inter, referidor: ref, canal: CANALES[canalT] || tit(canalT), forma_pago: fp,
         grupo: cliente ? cliente.toLowerCase().slice(0, 40) : '', revisar: al.join(' · '), precio_lista_al_cierre: u.precio_lista, cuotas });
       if (al.length) W.push([id, cliente || '—', al]);
-    }); });
+    }); if (filas > f0) hecha = true; });
   // mismo cliente y mismo texto de forma de pago en varias unidades = un solo plan (va en la primera)
   const vistos = new Map();
   V.forEach(v => { if (!v.forma_pago || !v.cliente) return; const k = v.cliente.toLowerCase() + '|' + v.forma_pago.toLowerCase();
@@ -993,7 +1037,7 @@ function leerPlanilla(wb) {
   const hoy = hoyS(); V.forEach(v => v.cuotas.forEach(c => { if (!c.pagado && c.fecha && c.fecha < hoy) c.notas = 'confirmar'; }));
   return { U, V, W, VD: [...VD.values()], filas };
 }
-function mostrarXL() { const X = XL; $('#xlPrev').hidden = false; $('#xlRepL').hidden = !D.ventas.length; $('#bXl').disabled = !X.U.length;
+function mostrarXL() { const X = XL; $('#xlPrev').hidden = false; $('#xlRepL').hidden = !D.ventas.length; $('#xlRep').checked = !!PANEL.planillaPinedo; $('#bXl').disabled = !X.U.length;
   const cnt = e => X.U.filter(u => u.estado === e).length, nuevos = X.U.filter(u => !UM.has(u.id)).length, cambiaP = X.U.filter(u => UM.has(u.id) && UM.get(u.id).precio_lista !== u.precio_lista).length;
   const usd = X.V.filter(v => v.moneda === 'USD').length, conPlan = X.V.filter(v => v.cuotas.length).length;
   $('#xlPrev').innerHTML = X.U.length ? `<div class="k"><span>Unidades en la planilla</span><b>${X.U.length}</b></div><div class="k"><span>Vendidas · reservadas · señadas</span><b>${cnt('vendido')} · ${cnt('reservado')} · ${cnt('senado')}</b></div>
@@ -1018,16 +1062,20 @@ $('#fPw').onsubmit = async ev => { ev.preventDefault(); try { await api('/admin/
 /* ===================== EXPORTAR ===================== */
 function xls(nombre, filas) { if (!window.XLSX) return toast('Cargando el exportador, probá en un segundo'); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ '': 'Sin datos' }]), nombre.slice(0, 30)); XLSX.writeFile(wb, `${PANEL.marca} - ${nombre}.xlsx`); toast('Excel descargado'); }
 const filaV = v => { const u = UM.get(v.unidad_id) || {}; return { Unidad: v.unidad_id, Torre: torreDe(v.unidad_id), Tipología: nomTip(u.tip), 'm²': u.m2, Estado: EST[v.estado], Cliente: v.cliente, Documento: v.documento, Teléfono: v.telefono, Email: v.email,
-  'Intermediario externo': v.intermediario, Asesor: v.asesor, Referidor: v.referidor, 'Fecha de reserva': v.fecha, 'Monto de reserva': v.monto_reserva, Modalidad: v.modalidad, Moneda: v.moneda, 'Monto cerrado': v.precio_cerrado, TC: v.moneda === 'USD' ? tcDe(v) : '', 'Monto en Gs.': Math.round(gsV(v)),
+  'Intermediario externo': v.intermediario, Asesor: v.asesor, Referidor: v.referidor, 'Fecha de reserva': v.fecha, 'Monto de reserva': v.monto_reserva, Modalidad: v.modalidad, Moneda: v.moneda, 'Monto cerrado': v.precio_cerrado, TC: v.moneda === 'USD' ? tcDe(v) : '', ['Monto en ' + MON]: Math.round(gsV(v)),
   Cobrado: cobradoV(v), Saldo: (v.precio_cerrado || 0) - cobradoV(v), 'Forma de pago': v.forma_pago, 'Medio de contacto': v.canal, 'Fecha de contrato': v.fecha_contrato, 'A revisar': v._al.join(' · '), Notas: v.notas }; };
-$('#xU').onclick = () => xls('Unidades', D.unidades.map(u => ({ Unidad: u.id, [PANEL.grupo]: u.grupo, Tipología: nomTip(u.tip), 'm²': u.m2, Estado: EST[u.estado], 'Preventa (Gs.)': u.precio_preventa, 'Durante obra (Gs.)': u.precio_obra, 'Lista (Gs.)': u.precio_lista, 'Contado (Gs.)': u.precio_contado, 'Durante obra (USD)': u.usd_obra, 'Mostrar en web': u.mostrar_precio ? 'Sí' : 'No', Vistas: vistas(u.id), Consultas: consultasU(u.id), Cliente: (VU.get(u.id) || {}).cliente || '' })));
+$('#xU').onclick = () => xls('Unidades', D.unidades.map(u => ({ Unidad: u.id, [PANEL.grupo]: u.grupo, Tipología: nomTip(u.tip), 'm²': u.m2, Estado: EST[u.estado], ['Preventa (' + MON + ')']: u.precio_preventa, ['Durante obra (' + MON + ')']: u.precio_obra, ['Lista (' + MON + ')']: u.precio_lista, ['Contado (' + MON + ')']: u.precio_contado, 'Durante obra (USD)': u.usd_obra, 'Mostrar en web': u.mostrar_precio ? 'Sí' : 'No', Vistas: vistas(u.id), Consultas: consultasU(u.id), Cliente: (VU.get(u.id) || {}).cliente || '' })));
 $('#xV').onclick = () => xls('Operaciones', filtradasV().map(filaV));
 $('#xCb').onclick = () => xls('Cobranzas', filasCob().map(({ c, v }) => ({ Vence: c.fecha, Unidad: v.unidad_id, Cliente: v.cliente, Teléfono: v.telefono, Concepto: c.concepto, Moneda: v.moneda, Monto: c.monto, Cobrado: c.monto_pagado || 0, Saldo: c.monto - (c.monto_pagado || 0), Estado: c.pagado ? 'Cobrada' : c.monto_pagado ? 'Parcial' : c.fecha < hoyS() ? 'Vencida' : 'Pendiente' })));
 $('#xK').onclick = () => xls('Comisiones', D.comisiones.filter(k => k._v).map(k => ({ Beneficiario: k.beneficiario, Rol: ROL[k.rol] || k.rol, Unidad: k._v.unidad_id, Cliente: k._v.cliente, Operación: EST[k._v.estado], '%': k.pct, Base: k.base, Moneda: k.moneda, Comisión: k.monto, Estado: { pagada: 'Pagada', definir: '% a definir', devengada: 'Por pagar', devengar: 'A devengar' }[k._st], 'Fecha de pago': k.fecha_pago })));
 $('#xC').onclick = () => xls('Consultas', D.consultas.map(c => ({ Fecha: c.ts.slice(0, 16).replace('T', ' '), Nombre: c.nombre, Teléfono: c.telefono, Email: c.email, Unidad: c.unidad, Interés: c.intencion, Origen: c.origen || 'directo', Estado: ECON[c.estado], Notas: c.notas })));
 $('#xAll').onclick = () => { if (!window.XLSX) return toast('Cargando, probá en un segundo'); const wb = XLSX.utils.book_new(), add = (n, f) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(f.length ? f : [{ '': 'Sin datos' }]), n);
   const tc = pn('tc') || 1;
-  add('Lista de precios', D.unidades.map(u => { const v = VU.get(u.id) || {}; const m = String(u.id).match(/^([TC])(\d)-(.+)$/) || []; const idp = m[1] === 'T' && /^PB/.test(m[3]) ? '00' + m[3].slice(2) : m[3];
+  if (!PANEL.planillaPinedo) add('Lista de precios', D.unidades.map(u => { const v = VU.get(u.id) || {}, PR = PANEL.precios || ['preventa', 'obra', 'lista', 'contado'], o = { UNIDAD: u.id, [String(PANEL.grupo).toUpperCase()]: u.grupo || '', TIPOLOGÍA: nomTip(u.tip), SUPERFICIE: u.m2 };
+    [['preventa', 'PRECIO PREVENTA', 'precio_preventa'], ['obra', 'PRECIO DURANTE OBRA', 'precio_obra'], ['lista', 'PRECIO LISTA', 'precio_lista'], ['contado', 'PRECIO CONTADO', 'precio_contado']].forEach(([k, h, f]) => { if (PR.includes(k)) o[h] = u[f] ?? ''; });
+    return Object.assign(o, { ESTADO: u.estado === 'libre' ? '' : EST[u.estado].replace(/a$/, 'o'), 'NOMBRE DEL CLIENTE': v.cliente || '', 'INTERMEDIARIO EXTERNO': v.intermediario || '', 'NOMBRE DEL ASESOR': v.asesor || '', 'NOMBRE DEL REFERIDOR': v.referidor || '',
+      'FECHA DE RESERVA': v.fecha || '', 'MONTO DE RESERVA': v.monto_reserva ?? '', 'CIERRE EN': v.modalidad || '', 'MONTO CERRADO': v.precio_cerrado ?? '', MONEDA: v.moneda || '', TC: v.tc || '', 'FORMA DE PAGO': v.forma_pago || '', 'MEDIO DE CONTACTO': v.canal || '', 'FECHA DE CONTRATO': v.fecha_contrato || '' }); }));
+  else add('Lista de precios', D.unidades.map(u => { const v = VU.get(u.id) || {}; const m = String(u.id).match(/^([TC])(\d)-(.+)$/) || []; const idp = m[1] === 'T' && /^PB/.test(m[3]) ? '00' + m[3].slice(2) : m[3];
     return { TORRE: 'T' + (m[2] || ''), ID: idp, TIPO: m[1] === 'C' ? 'Cochera' : 'Departamento', TIPOLOGÍA: nomTip(u.tip), SUPERFICIE: u.m2, 'PRECIO PREVENTA (USD)': u.precio_preventa ? Math.round(u.precio_preventa / tc) : '', 'PRECIO DURANTE OBRA (USD)': u.usd_obra ?? (u.precio_obra ? Math.round(u.precio_obra / tc) : ''),
       'PRECIO LISTA (USD)': u.precio_lista ? Math.round(u.precio_lista / tc) : '', 'PRECIO CONTADO (USD)': u.precio_contado ? Math.round(u.precio_contado / tc) : '', 'PRECIO PREVENTA (Gs)': u.precio_preventa, 'PRECIO DURANTE OBRA (Gs)': u.precio_obra, 'PRECIO LISTA (Gs)': u.precio_lista, 'PRECIO CONTADO (Gs)': u.precio_contado,
       ESTADO: u.estado === 'libre' ? '' : EST[u.estado].replace(/a$/, 'o'), 'NOMBRE DEL CLIENTE': v.cliente || '', 'INTERMEDIARIO EXTERNO': v.intermediario || '', 'NOMBRE DEL ASESOR': v.asesor || '', 'NOMBRE DEL REFERIDOR': v.referidor || '', 'FECHA DE RESERVA': v.fecha || '', 'MONTO DE RESERVA': v.monto_reserva ?? '', 'CIERRE EN': v.modalidad || '',
@@ -1038,6 +1086,10 @@ $('#xAll').onclick = () => { if (!window.XLSX) return toast('Cargando, probá en
   add('Equipo', D.vendedores.map(x => ({ Nombre: x.nombre, Tipo: TVD[x.tipo], Empresa: x.empresa, Teléfono: x.telefono, '% propio': x.pct, Activo: x.activo ? 'Sí' : 'No' })));
   add('Parámetros', Object.entries(P).map(([k, v]) => ({ Parámetro: k, Valor: v })));
   XLSX.writeFile(wb, `${PANEL.marca} - planilla completa ${hoyS()}.xlsx`); toast('Planilla descargada'); };
+$('#bModelo').onclick = () => $('#xAll').click();
+$('#bLista').onclick = async () => { if (!confirm(`¿Aplicar la lista oficial ${PANEL.lista || ''}? Actualiza tipología, ${String(PANEL.grupo).toLowerCase()}, estado y precio de lista de todas las unidades. Los estados cargados a mano se reemplazan por los de la lista.`)) return;
+  try { const L = await fetch(PANEL.archivoUnidades, { cache: 'no-store' }).then(r => r.json()); await api('/admin/importar', { m: 'POST', b: { unidades: L, actualizar: true } }); await cargar(); toast(`Lista aplicada: ${L.length} unidades`); }
+  catch (e) { toast('No se pudo aplicar la lista: ' + e.message, 1); } };
 /* ---- ajuste masivo ---- */
 function ajCalc() { const pct = Number($('#ajP').value) || 0, r = Number($('#ajR').value) || 1, soloD = $('#ajD').checked;
   const k = x => x == null ? undefined : Math.max(0, Math.round(x * (1 + pct / 100) / r) * r);

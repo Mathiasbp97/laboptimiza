@@ -1,4 +1,5 @@
-import INICIALES from '../_datos/iniciales.js';   // unidades iniciales del panel (no públicas)
+import PROY from '../_datos/proyecto.js';   // configuración del proyecto: unidades iniciales, parámetros, unidades ocultas
+const INICIALES = PROY.iniciales || [];
 // ============================================================================
 // KTA · API del panel del showroom · Cloudflare Pages Functions + D1 (binding: DB)
 // Una base de datos por proyecto: cada desarrolladora ve solo lo suyo.
@@ -64,14 +65,21 @@ const ALTERS = [
   'ALTER TABLE ventas ADD COLUMN intermediario TEXT', 'ALTER TABLE ventas ADD COLUMN referidor TEXT', 'ALTER TABLE ventas ADD COLUMN canal TEXT',
   'ALTER TABLE ventas ADD COLUMN forma_pago TEXT', 'ALTER TABLE ventas ADD COLUMN grupo TEXT', 'ALTER TABLE ventas ADD COLUMN revisar TEXT',
   'ALTER TABLE ventas ADD COLUMN tc INTEGER', 'ALTER TABLE ventas ADD COLUMN precio_lista_al_cierre INTEGER',
-  'ALTER TABLE cuotas ADD COLUMN notas TEXT'];
+  'ALTER TABLE cuotas ADD COLUMN notas TEXT',
+  // bases de la versión «piso/pos» (Vidalta): columnas que la versión actual necesita
+  'ALTER TABLE unidades ADD COLUMN grupo TEXT', 'ALTER TABLE unidades ADD COLUMN orden INTEGER', 'ALTER TABLE unidades ADD COLUMN mostrar_precio INTEGER DEFAULT 1',
+  'ALTER TABLE ventas ADD COLUMN vendedor TEXT', 'ALTER TABLE ventas ADD COLUMN activo INTEGER DEFAULT 1', 'ALTER TABLE ventas ADD COLUMN creado_por TEXT',
+  'ALTER TABLE ventas ADD COLUMN created_at TEXT', 'ALTER TABLE ventas ADD COLUMN updated_at TEXT', 'ALTER TABLE eventos ADD COLUMN origen TEXT',
+  'ALTER TABLE cuotas ADD COLUMN monto_pagado INTEGER DEFAULT 0',
+  "UPDATE unidades SET grupo = 'Piso ' || piso, orden = pos WHERE grupo IS NULL AND piso IS NOT NULL"];
 // Parámetros por defecto: los de la planilla «PARÁMETROS DE PREVENTA» (se editan desde el panel)
-const PARAM_DEF = {
+const PARAM_BASE = {
   tc: '6000', desc_preventa: '10', recargo_lista: '5', desc_contado: '10', redondeo_usd: '100',
   entrega_min: '20', contra_entrega: '10', cuotas_preventa: '36', cuotas_obra: '24', cuotas_propia: '12',
   com_total: '5.5', com_gerente: '0.5', com_asesor: '', com_intermediario: '', com_referidor: '',
   nombre_gerente: 'Gerencia comercial', nombre_empresa: 'GAO', torre_en_venta: 'T1', mes_lista: '',
   dias_reserva_alerta: '15', fecha_entrega_obra: ''};
+const PARAM_DEF = Object.assign({}, PARAM_BASE, PROY.params || {});
 let LISTO = false;   // el esquema se crea solo la primera vez (no hace falta consola)
 
 const json = (d, s = 200, extra = {}) => new Response(JSON.stringify(d), { status: s, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, extra) });
@@ -101,7 +109,7 @@ async function usuarioDe(req, db) {
 }
 const log = (db, email, accion, detalle) => db.prepare('INSERT INTO historial (ts,email,accion,detalle) VALUES (?,?,?,?)').bind(ahora(), email, accion, typeof detalle === 'string' ? detalle : JSON.stringify(detalle)).run();
 // Torres que todavía no muestran precios ni disponibilidad en el sitio (el panel las maneja igual). Para habilitarlas, sacarlas de acá.
-const PROXIMAS = /^[TC][2-6]-/;
+const PROXIMAS = PROY.proximas || null;
 const publico = e => (e === 'senado' ? 'reservado' : e === 'bloqueado' ? 'vendido' : e);
 
 async function parametros(db) {
@@ -146,8 +154,10 @@ export async function onRequest(ctx) {
   const { request: req, env, params } = ctx;
   const db = env.DB;
   if (!db) return err('Falta la base de datos (binding DB)', 500);
-  if (!LISTO) { await db.batch(SCHEMA.split(';').map(q => q.trim()).filter(Boolean).map(q => db.prepare(q)));
+  if (!LISTO) { const Q = SCHEMA.split(';').map(q => q.trim()).filter(Boolean);
+    try { await db.batch(Q.map(q => db.prepare(q))); } catch (e) { for (const q of Q) { try { await db.prepare(q).run(); } catch (e2) { /* índice sobre columna que se agrega abajo */ } } }
     for (const a of ALTERS) { try { await db.prepare(a).run(); } catch (e) { /* ya existe */ } }
+    for (const q of Q) { try { await db.prepare(q).run(); } catch (e) { } }
     LISTO = true; }
   const ruta = '/' + [].concat(params.path || []).join('/');
   const m = req.method;
@@ -158,8 +168,9 @@ export async function onRequest(ctx) {
   try {
     // ---------- PÚBLICO ----------
     if (m === 'GET' && ruta === '/public') {
-      const { results } = await db.prepare('SELECT id,grupo,orden,tip,m2,estado,precio_lista,precio_contado,mostrar_precio,updated_at FROM unidades ORDER BY grupo,orden').all();
-      const unidades = results.filter(u => !PROXIMAS.test(u.id)).map(u => { const ver = u.estado === 'libre' && u.mostrar_precio; return { id: u.id, tip: u.tip, m2: u.m2, estado: publico(u.estado), precio: ver ? u.precio_lista : null, contado: ver ? u.precio_contado ?? null : null, oculto: !u.mostrar_precio }; });
+      const { results } = await db.prepare('SELECT * FROM unidades ORDER BY grupo,orden').all();
+      const unidades = results.filter(u => !(PROXIMAS && PROXIMAS.test(u.id))).map(u => { const ver = u.estado === 'libre' && u.mostrar_precio; const o = { id: u.id, tip: u.tip, m2: u.m2, estado: publico(u.estado), precio: ver ? u.precio_lista : null, contado: ver ? u.precio_contado ?? null : null, oculto: !u.mostrar_precio };
+        if (u.piso != null) { o.piso = u.piso; o.pos = u.pos; } return o; });
       const act = results.reduce((a, u) => (u.updated_at > a ? u.updated_at : a), '');
       return json({ unidades, actualizado: act }, 200, { 'cache-control': 'public, max-age=15' });
     }
