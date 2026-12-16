@@ -153,7 +153,7 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
         <select id="vT"></select><select id="vA"></select><select id="vC"></select><select id="vM"></select>
         <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="vR" style="width:auto"> Solo a revisar</label></div>
       <div class="tw"><table><thead><tr><th data-k="unidad_id" id="thVU"></th><th data-k="tip">Tipo</th><th data-k="cliente">Cliente</th><th data-k="estado">Estado</th><th data-k="modalidad">Modalidad</th><th data-k="canal">Canal</th><th data-k="asesor">Asesor</th><th data-k="intermediario">Intermediario / referidor</th><th data-k="fecha">Reserva</th><th data-k="fecha_contrato">Contrato</th><th data-k="gs" class="n">Monto cerrado</th><th data-k="cob" class="n">Cobrado</th><th data-k="prox">Próximo venc.</th><th></th></tr></thead><tbody id="vB"></tbody><tfoot id="vF"></tfoot></table></div>
-      <p class="hint" style="margin-top:10px">Para registrar una operación nueva: pestaña Unidades → «Operación» en la unidad. Las operaciones en dólares se suman en guaraníes con su tipo de cambio.</p></div>
+      <p class="hint" style="margin-top:10px">Para cotizar o registrar una operación nueva: pestaña Unidades → «Operación» en la unidad (con «Propuesta al cliente» se arma el PDF sin necesidad de guardar). Las operaciones en dólares se suman en guaraníes con su tipo de cambio.</p></div>
     <div class="card"><h2>Operaciones anuladas <small>últimos 12 meses</small></h2><ul class="top" id="anuladas"></ul></div>
   </section>
 
@@ -283,7 +283,7 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
   <div class="tw"><table><thead><tr><th>Rol</th><th>Beneficiario</th><th class="n">%</th><th class="n">Monto</th><th>Estado</th><th></th></tr></thead><tbody id="oK"></tbody></table></div>
   <div class="f" style="margin-top:14px"><label>Notas internas</label><textarea id="oO" rows="2"></textarea></div>
   <div class="f"><label>A revisar</label><input id="oRev" placeholder="Vacío = todo en orden"></div>
-  <div class="mact"><button type="button" class="btn d l" id="bAnu">Anular operación</button><button type="button" class="btn" id="bPrnV">Imprimir ficha</button><button type="button" class="btn" data-close>Cerrar</button><button class="btn p" id="bGuar">Guardar</button></div>
+  <div class="mact"><button type="button" class="btn d l" id="bAnu">Anular operación</button><button type="button" class="btn" id="bPrnV">Ficha interna</button><button type="button" class="btn" id="bWaP" title="Abre WhatsApp con el resumen de la propuesta para el cliente">WhatsApp</button><button type="button" class="btn ok" id="bProp" title="Propuesta para el cliente con el plan de pago armado (sin comisiones ni notas internas)">Propuesta al cliente</button><button type="button" class="btn" data-close>Cerrar</button><button class="btn p" id="bGuar">Guardar</button></div>
 </form></div>
 <datalist id="dlA"></datalist><datalist id="dlI"></datalist><datalist id="dlR"></datalist><datalist id="dlC"></datalist>
 
@@ -549,7 +549,7 @@ function abrirVenta(uid) {
   PLAN = v ? cuotasDe(v.id).map(c => Object.assign({}, c)) : [];
   setV('#gS', v && v.monto_reserva ? nf(v.monto_reserva) : ''); setV('#gE', ''); setV('#gEF', v ? v.fecha_contrato || v.fecha : hoyS()); setV('#gCE', pn('contra_entrega') ? pn('contra_entrega') + '%' : '');
   setV('#gN', ''); setV('#gCF', ''); setV('#gRf', '');
-  $('#bAnu').hidden = !v; $('#bPrnV').hidden = !v;
+  $('#bAnu').hidden = !v; $('#bPrnV').hidden = !v; $('#bGuar').textContent = v ? 'Guardar' : 'Guardar operación';
   refPrecio(); pintarPlan(); pintarComV(); $('#mVen').classList.add('on'); setTimeout(() => $('#oC').focus(), 50);
 }
 function refPrecio() { const u = UM.get(VID), mo = $('#oMon').value, tc = pInt($('#oTC').value) || pn('tc') || 1, p = pInt($('#oP').value) || 0, pg = mo === 'USD' ? p * tc : p;
@@ -621,6 +621,33 @@ async function asegurarEquipo(b) {   // agrega al equipo comercial a quien todav
   if (N.length) await api('/admin/venta/' + (VU.get(VID) || {}).id + '/comisiones', { m: 'POST' }).catch(() => {}); }
 $('#bAnu').onclick = async () => { const v = VACT; if (!v) return; const mot = prompt(`¿Anular la operación de ${v.cliente}? La unidad ${v.unidad_id} vuelve a estar disponible.\nMotivo:`); if (mot === null) return;
   try { await api(`/admin/venta/${v.id}/anular`, { m: 'POST', b: { motivo: mot } }); $('#mVen').classList.remove('on'); toast('Operación anulada'); await cargar(); } catch (er) { toast(er.message, 1); } };
+/* ---- propuesta para el cliente: usa lo cargado en la ficha (no hace falta guardar) ---- */
+function datosProp() { const u = UM.get(VID), mo = $('#oMon').value, P0 = pInt($('#oP').value) || 0, L = PLAN.filter(c => c.monto > 0).slice().sort((a, b) => (a.fecha || '') < (b.fecha || '') ? -1 : 1);
+  return { u, mo, P0, L, cli: $('#oC').value.trim(), ase: $('#oA').value.trim(), tc: pInt($('#oTC').value) || pn('tc'), sum: L.reduce((a, c) => a + c.monto, 0) }; }
+function resumenPlan(L, mo) { const out = [], cu = L.filter(c => /^cuota/i.test(c.concepto));
+  L.filter(c => !/^cuota/i.test(c.concepto)).forEach(c => out.push(`${c.concepto}: ${fm(c.monto, mo)}${c.fecha ? ' (' + fd(c.fecha) + ')' : ''}`));
+  if (cu.length) { const m = cu[0].monto, igual = cu.every(c => Math.abs(c.monto - m) <= (mo === 'USD' ? 1 : 1000)); out.splice(out.findIndex(x => /^contra/i.test(x)) >= 0 ? out.findIndex(x => /^contra/i.test(x)) : out.length, 0, igual ? `${cu.length} cuotas de ${fm(m, mo)} (desde ${fd(cu[0].fecha)})` : `${cu.length} cuotas (desde ${fd(cu[0].fecha)})`); }
+  return out; }
+$('#bProp').onclick = () => { const d = datosProp(); if (!d.P0) return toast('Cargá el precio antes de armar la propuesta', 1);
+  const w = open('', '_blank'); if (!w) return toast('Permití las ventanas emergentes', 1); const hoy = new Date(), vence = new Date(Date.now() + 7 * 864e5);
+  const pm2 = d.u.m2 ? (d.mo === 'USD' ? d.P0 : d.P0) / d.u.m2 : null;
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Propuesta ${esc(PANEL.marca)} · ${esc(VID)}${d.cli ? ' · ' + esc(d.cli) : ''}</title><style>${CSSDOC} .big{font-size:26px;font-weight:700} .muted{color:#666} .cta{margin-top:18px;padding:12px 14px;border-radius:10px;background:#f3f4f6}</style></head><body><div class="doc">
+   <div class="hd"><div><b>${esc(PANEL.marca)}</b><small>Propuesta comercial</small></div><div class="r">${hoy.toLocaleDateString(LOC)}<br>Válida hasta el ${vence.toLocaleDateString(LOC)}</div></div>
+   ${d.cli ? `<p>Para: <b>${esc(d.cli)}</b></p>` : ''}
+   <h2>${esc(PANEL.unidad)} ${esc(VID)} · ${esc(nomTip(d.u.tip))}</h2>
+   <table class="kv"><tr><td>Superficie</td><td>${d.u.m2 ?? '—'} m²</td><td>Ubicación</td><td>${esc(d.u.grupo || '')}</td></tr>
+   <tr><td>Precio</td><td class="big">${fm(d.P0, d.mo)}</td><td>Precio por m²</td><td>${pm2 ? fm(pm2, d.mo) : '—'}</td></tr>
+   ${d.mo === 'USD' ? `<tr><td colspan="4" class="muted">Referencia en guaraníes: ${money(d.P0 * (d.tc || 1))} (TC ${nf(d.tc || 0)}).</td></tr>` : ''}</table>
+   <h3>Plan de pago</h3>
+   ${d.L.length ? `<table><tr><th>N°</th><th>Concepto</th><th>Fecha</th><th class="n">Monto</th></tr>${d.L.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.concepto)}</td><td>${fd(c.fecha)}</td><td class="n">${fm(c.monto, d.mo)}</td></tr>`).join('')}<tr class="t"><td colspan="3">Total</td><td class="n">${fm(d.sum, d.mo)}</td></tr></table>`
+     : `<p class="muted">Pago contado: ${fm(d.P0, d.mo)}.</p>`}
+   <div class="cta">${d.ase ? `Te atiende <b>${esc(d.ase)}</b>. ` : ''}Para reservar, respondé este mensaje y te pasamos los datos.</div>
+   <p class="note" style="margin-top:14px">Propuesta sujeta a disponibilidad de la unidad al momento de la reserva. Precios en ${d.mo === 'USD' ? 'dólares americanos' : 'guaraníes'}.</p>
+   <div class="pb"><button onclick="print()">Imprimir / guardar PDF</button></div></div></body></html>`); w.document.close();
+  if (Math.abs(d.sum - d.P0) > (d.mo === 'USD' ? 1 : 1000) && d.L.length) toast('Ojo: el plan no suma el precio. Revisalo antes de enviar.', 1); };
+$('#bWaP').onclick = () => { const d = datosProp(); if (!d.P0) return toast('Cargá el precio antes', 1);
+  const t = [`Hola${d.cli ? ' ' + d.cli.split(' ')[0] : ''}, te paso la propuesta de ${PANEL.marca}:`, `${PANEL.unidad} ${VID} · ${nomTip(d.u.tip)} · ${d.u.m2 ?? '—'} m²`, `Precio: ${fm(d.P0, d.mo)}`, ...(d.L.length ? ['Plan de pago:', ...resumenPlan(d.L, d.mo).map(x => '• ' + x)] : ['Pago contado.']), 'Te envío también el PDF con el detalle. ¿Te parece si coordinamos la reserva?'].join('\n');
+  const tel = String($('#oT').value || '').replace(/\D/g, '').replace(/^0/, '595'); open('https://wa.me/' + tel + '?text=' + encodeURIComponent(t), '_blank'); };
 $('#bPrnV').onclick = () => { const v = VACT; if (!v) return; const u = UM.get(v.unidad_id), C = cuotasDe(v.id), K = D.comisiones.filter(k => k.venta_id === v.id), Pg = D.pagos.filter(p => p.venta_id === v.id);
   const w = open('', '_blank'); if (!w) return toast('Permití las ventanas emergentes', 1);
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Ficha ${esc(v.unidad_id)} · ${esc(v.cliente)}</title><style>${CSSDOC}</style></head><body><div class="doc">
