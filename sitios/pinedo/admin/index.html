@@ -151,9 +151,11 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
     <div class="card"><h2>Operaciones <small>reservas, señas y ventas · tocá una fila para ver la ficha completa</small><span><button class="btn s" id="xV">Exportar Excel</button></span></h2>
       <div class="bar"><input type="search" id="vQ" placeholder="Buscar cliente, unidad, asesor…"><select id="vE"><option value="">Todos los estados</option><option value="reservado">Reservadas</option><option value="senado">Señadas</option><option value="vendido">Vendidas</option></select>
         <select id="vT"></select><select id="vA"></select><select id="vC"></select><select id="vM"></select>
+        <select id="vTI"><option value="">Todos los tipos de inversión</option><option>Vivienda</option><option>Inversión</option><option>Vivienda e inversión</option><option value="-">Sin dato</option></select><select id="vCi"></select>
         <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="vR" style="width:auto"> Solo a revisar</label></div>
       <div class="tw"><table><thead><tr><th data-k="unidad_id" id="thVU"></th><th data-k="tip">Tipo</th><th data-k="cliente">Cliente</th><th data-k="estado">Estado</th><th data-k="modalidad">Modalidad</th><th data-k="canal">Canal</th><th data-k="asesor">Asesor</th><th data-k="intermediario">Intermediario / referidor</th><th data-k="fecha">Reserva</th><th data-k="fecha_contrato">Contrato</th><th data-k="gs" class="n">Monto cerrado</th><th data-k="cob" class="n">Cobrado</th><th data-k="prox">Próximo venc.</th><th></th></tr></thead><tbody id="vB"></tbody><tfoot id="vF"></tfoot></table></div>
       <p class="hint" style="margin-top:10px">Para cotizar o registrar una operación nueva: pestaña Unidades → «Operación» en la unidad (con «Propuesta al cliente» se arma el PDF sin necesidad de guardar). Las operaciones en dólares se suman en guaraníes con su tipo de cambio.</p></div>
+    <div class="card"><h2>Perfil de compradores <small>base para ofrecer nuevos proyectos · según los filtros de arriba</small><span><button class="btn s" id="xB">Exportar base de compradores</button></span></h2><div class="grid3" id="perfilC"></div></div>
     <div class="card"><h2>Operaciones anuladas <small>últimos 12 meses</small></h2><ul class="top" id="anuladas"></ul></div>
   </section>
 
@@ -264,6 +266,8 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
   <h4>Cliente</h4>
   <div class="row4"><div class="f" style="grid-column:span 2"><label>Nombre y apellido / razón social</label><input id="oC" required></div><div class="f"><label>Documento / RUC</label><input id="oD"></div><div class="f"><label>Teléfono</label><input id="oT" inputmode="tel"></div></div>
   <div class="row4"><div class="f" style="grid-column:span 2"><label>Email</label><input id="oM" type="email"></div><div class="f" style="grid-column:span 2"><label>Operación vinculada (mismo cliente, depto + cochera, etc.)</label><input id="oG" placeholder="Se completa solo con el nombre del cliente"></div></div>
+  <div class="row4"><div class="f"><label>Tipo de inversión</label><select id="oTI"><option value="">—</option><option>Vivienda</option><option>Inversión</option><option>Vivienda e inversión</option></select></div>
+    <div class="f"><label>Ciudad o país</label><input id="oCi" list="dlCi" placeholder="Asunción, Luque, Argentina…"></div><div class="f" style="grid-column:span 2"><label>Profesión / ocupación</label><input id="oPr" list="dlPr" placeholder="Escribí la profesión"></div></div>
   <h4>Comercial</h4>
   <div class="row4"><div class="f"><label>Asesor interno</label><input id="oA" list="dlA"></div><div class="f"><label>Intermediario externo</label><input id="oI" list="dlI"></div><div class="f"><label>Referidor</label><input id="oR" list="dlR"></div>
     <div class="f"><label>Medio de contacto</label><input id="oCa" list="dlC"></div></div>
@@ -286,7 +290,7 @@ tfoot td{font-weight:600;background:#181b21;position:sticky;bottom:0}
   <div class="f"><label>A revisar</label><input id="oRev" placeholder="Vacío = todo en orden"></div>
   <div class="mact"><button type="button" class="btn d l" id="bAnu">Anular operación</button><button type="button" class="btn" id="bPrnV">Ficha interna</button><button type="button" class="btn" id="bWaP" title="Abre WhatsApp con el resumen de la propuesta para el cliente">WhatsApp</button><button type="button" class="btn ok" id="bProp" title="Propuesta para el cliente con el plan de pago armado (sin comisiones ni notas internas)">Propuesta al cliente</button><button type="button" class="btn" data-close>Cerrar</button><button class="btn p" id="bGuar">Guardar</button></div>
 </form></div>
-<datalist id="dlA"></datalist><datalist id="dlI"></datalist><datalist id="dlR"></datalist><datalist id="dlC"></datalist>
+<datalist id="dlA"></datalist><datalist id="dlI"></datalist><datalist id="dlR"></datalist><datalist id="dlC"></datalist><datalist id="dlCi"></datalist><datalist id="dlPr"></datalist>
 
 <!-- COBRO -->
 <div class="modal" id="mPag"><form class="mbox" id="fPag">
@@ -436,7 +440,12 @@ function pintar() { listas(); resumen(); unidades(); ventas(); cobranzas(); comi
 function ir(t) { if (!$('#s-' + t)) return; $$('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); $$('.sec').forEach(s => s.classList.toggle('on', s.id === 's-' + t)); history.replaceState(null, '', '#' + t); scrollTo(0, 0); }
 $$('#tabs button,[data-go]').forEach(b => b.addEventListener('click', () => ir(b.dataset.t || b.dataset.go)));
 function opts(sel, todos, vals, lab) { const v = $(sel).value; $(sel).innerHTML = `<option value="">${todos}</option>` + vals.map(x => `<option value="${esc(x)}">${esc(lab ? lab(x) : x)}</option>`).join(''); $(sel).value = vals.includes(v) ? v : ''; }
+const CIUDADES = ['Asunción', 'Luque', 'San Lorenzo', 'Lambaré', 'Fernando de la Mora', 'Mariano Roque Alonso', 'Capiatá', 'Limpio', 'Ñemby', 'Villa Elisa', 'San Antonio', 'Areguá', 'Itauguá', 'San Bernardino', 'Ypacaraí', 'Encarnación', 'Ciudad del Este', 'Hernandarias', 'Presidente Franco', 'Pedro Juan Caballero', 'Coronel Oviedo', 'Caaguazú', 'Villarrica', 'Concepción', 'Pilar', 'Caacupé', 'Paraguarí', 'San Juan Bautista', 'Salto del Guairá', 'Filadelfia', 'Loma Plata', 'Argentina', 'Brasil', 'Uruguay', 'Chile', 'Bolivia', 'Perú', 'España', 'Estados Unidos', 'Alemania', 'Italia', 'Países Bajos', 'Japón', 'Corea del Sur', 'Taiwán', 'Canadá', 'México'];
+const PROFESIONES = ['Médico/a', 'Abogado/a', 'Ingeniero/a', 'Arquitecto/a', 'Contador/a', 'Empresario/a', 'Comerciante', 'Docente', 'Odontólogo/a', 'Administrador/a', 'Economista', 'Funcionario/a público/a', 'Productor/a agropecuario/a', 'Profesional independiente', 'Jubilado/a', 'Estudiante', 'Militar', 'Policía', 'Piloto', 'Desarrollador/a de software'];
 function listas() {   // sugerencias para los campos comerciales
+  const uniq = (a, b) => [...new Set([...a.filter(Boolean), ...b])].sort((x, y) => x.localeCompare(y, 'es'));
+  $('#dlCi').innerHTML = uniq(D.ventas.map(v => v.ciudad), CIUDADES).map(x => `<option value="${esc(x)}">`).join('');
+  $('#dlPr').innerHTML = uniq(D.ventas.map(v => v.profesion), PROFESIONES).map(x => `<option value="${esc(x)}">`).join('');
   const de = t => [...new Set([...D.vendedores.filter(x => x.tipo === t).map(x => x.nombre), ...D.ventas.map(v => v[t === 'asesor' ? 'asesor' : t]).filter(Boolean)])].sort();
   $('#dlA').innerHTML = de('asesor').map(x => `<option value="${esc(x)}">`).join('');
   $('#dlI').innerHTML = de('intermediario').map(x => `<option value="${esc(x)}">`).join('');
@@ -523,14 +532,15 @@ $('#uB').addEventListener('change', async e => { const tr = e.target.closest('tr
 $('#uB').addEventListener('click', e => { if (e.target.dataset.venta === undefined) return; abrirVenta(e.target.closest('tr').dataset.id); });
 
 /* ===================== VENTAS ===================== */
-function filtradasV() { const q = $('#vQ').value.trim().toLowerCase(), e = $('#vE').value, t = $('#vT').value, a = $('#vA').value, c = $('#vC').value, mo = $('#vM').value, r = $('#vR').checked;
-  return D.ventas.filter(v => (!q || [v.unidad_id, v.cliente, v.asesor, v.intermediario, v.referidor, v.canal, v.documento].join(' ').toLowerCase().includes(q)) && (!e || v.estado === e) && (!t || torreDe(v.unidad_id) === t)
-    && (!a || v.asesor === a || v.intermediario === a || v.referidor === a) && (!c || (v.canal || '—') === c) && (!mo || (v.modalidad || '—') === mo) && (!r || v._al.length)); }
+function filtradasV() { const q = $('#vQ').value.trim().toLowerCase(), ti = $('#vTI').value, ci = $('#vCi').value, e = $('#vE').value, t = $('#vT').value, a = $('#vA').value, c = $('#vC').value, mo = $('#vM').value, r = $('#vR').checked;
+  return D.ventas.filter(v => (!q || [v.unidad_id, v.cliente, v.asesor, v.intermediario, v.referidor, v.canal, v.documento, v.ciudad, v.profesion].join(' ').toLowerCase().includes(q)) && (!e || v.estado === e) && (!t || torreDe(v.unidad_id) === t)
+    && (!a || v.asesor === a || v.intermediario === a || v.referidor === a) && (!c || (v.canal || '—') === c) && (!mo || (v.modalidad || '—') === mo) && (!r || v._al.length) && (!ti || (ti === '-' ? !v.tipo_inversion : v.tipo_inversion === ti)) && (!ci || (v.ciudad || '—') === ci)); }
 function ventas() {
   const V = D.ventas;
   opts('#vT', SEGT, [...new Set(V.map(v => torreDe(v.unidad_id)))].sort(), x => segLab(x));
   opts('#vA', 'Todo el equipo', [...new Set(V.flatMap(v => [v.asesor, v.intermediario, v.referidor]).filter(Boolean))].sort());
   opts('#vC', 'Todos los canales', [...new Set(V.map(v => v.canal || '—'))].sort());
+  opts('#vCi', 'Todas las ciudades / países', [...new Set(V.map(v => v.ciudad || '—'))].sort());
   opts('#vM', 'Todas las modalidades', [...new Set(V.map(v => v.modalidad || '—'))].sort());
   const L = filtradasV(), hoy = hoyS();
   const tot = L.reduce((a, v) => a + gsV(v), 0), cob = L.reduce((a, v) => a + gs(cobradoV(v), v.moneda, tcDe(v)), 0);
@@ -547,12 +557,29 @@ function ventas() {
       <td class="hint">${fd(v.fecha)}</td><td class="hint">${fd(v.fecha_contrato)}</td><td class="n">${fm(v.precio_cerrado, v.moneda)}${v.moneda === 'USD' ? ' <span class="pill usd">USD</span>' : ''}</td><td class="n">${c ? fm(c, v.moneda) : '—'}</td>
       <td class="hint">${pr ? `<span class="${pr.fecha < hoy ? 'bad' : ''}">${fd(pr.fecha)} · ${fm(pr.monto - (pr.monto_pagado || 0), v.moneda)}</span>` : '—'}</td><td><button class="btn s" type="button">Ficha</button></td></tr>`; }).join('') : '<tr><td colspan="14" class="empty">No hay operaciones con ese filtro.</td></tr>';
   $('#vF').innerHTML = L.length ? `<tr><td colspan="10">${L.length} operaciones</td><td class="n">${corto(tot)}</td><td class="n">${corto(cob)}</td><td colspan="2"></td></tr>` : '';
+  perfilCompradores(L);
   $('#anuladas').innerHTML = (D.anuladas || []).length ? D.anuladas.slice(0, 30).map(a => `<li><span><b>${esc(a.unidad_id)}</b> · ${esc(a.cliente || '—')}</span><span class="hint">${fm(a.precio_cerrado, a.moneda)} · ${fecha(a.updated_at)}</span></li>`).join('') : '<li class="empty">Sin operaciones anuladas.</li>';
 }
-['#vQ', '#vE', '#vT', '#vA', '#vC', '#vM', '#vR'].forEach(s => $(s).addEventListener('input', ventas));
+['#vQ', '#vE', '#vT', '#vA', '#vC', '#vM', '#vR', '#vTI', '#vCi'].forEach(s => $(s).addEventListener('input', ventas));
 $$('#s-ven th[data-k]').forEach(th => th.onclick = () => { VSORT = { k: th.dataset.k, d: VSORT.k === th.dataset.k ? -VSORT.d : 1 }; ventas(); });
 $('#vB').addEventListener('click', e => { const tr = e.target.closest('tr[data-v]'); if (!tr) return; const v = D.ventas.find(x => x.id === +tr.dataset.v); if (v) abrirVenta(v.unidad_id); });
 
+/* ---- perfil de compradores: un comprador = mismo nombre (o documento) aunque tenga varias unidades ---- */
+function compradores(L) { const M = new Map();
+  L.forEach(v => { if (!v.cliente || /sin nombre/i.test(v.cliente)) return; const k = (v.documento || v.cliente).toLowerCase().replace(/\s+/g, ' ').trim();
+    const c = M.get(k) || { cliente: v.cliente, documento: '', telefono: '', email: '', tipo: '', ciudad: '', profesion: '', unidades: [], monto: 0, asesor: '', canal: '', ultima: '' };
+    c.documento = c.documento || v.documento || ''; c.telefono = c.telefono || v.telefono || ''; c.email = c.email || v.email || ''; c.tipo = c.tipo || v.tipo_inversion || '';
+    c.ciudad = c.ciudad || v.ciudad || ''; c.profesion = c.profesion || v.profesion || ''; c.asesor = c.asesor || v.asesor || ''; c.canal = c.canal || v.canal || '';
+    c.unidades.push(v.unidad_id); c.monto += gsV(v); if ((v.fecha || '') > c.ultima) c.ultima = v.fecha || ''; M.set(k, c); });
+  return [...M.values()]; }
+function perfilCompradores(L) { const C = compradores(L), n = C.length || 1;
+  const top = (f, lim = 6) => { const o = {}; C.forEach(c => { const k = f(c) || 'Sin dato'; o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => (a[0] === 'Sin dato') - (b[0] === 'Sin dato') || b[1] - a[1]).slice(0, lim); };
+  const bloque = (t, A) => `<div><div class="sub" style="margin-bottom:8px">${t}</div>${A.map(([k, x]) => `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:13px;gap:8px"><span>${esc(k)}</span><span class="num hint">${x} · ${Math.round(x / n * 100)}%</span></div><div class="prog"><i style="width:${x / n * 100}%;${k === 'Sin dato' ? 'background:#4b5563' : ''}"></i></div></div>`).join('') || '<div class="empty">Sin datos</div>'}</div>`;
+  const falta = C.filter(c => !c.tipo || !c.ciudad || !c.profesion).length;
+  $('#perfilC').innerHTML = bloque(`Tipo de inversión · ${C.length} compradores`, top(c => c.tipo)) + bloque('Ciudad o país', top(c => c.ciudad)) + bloque('Profesión', top(c => c.profesion))
+    + (falta ? `<p class="hint" style="grid-column:1/-1">A ${falta} compradores les falta algún dato del perfil: se completa en la ficha de cada operación (sección Cliente).</p>` : ''); }
+$('#xB').onclick = () => xls('Base de compradores', compradores(filtradasV()).map(c => ({ Cliente: c.cliente, Documento: c.documento, Teléfono: c.telefono, Email: c.email, 'Tipo de inversión': c.tipo, 'Ciudad o país': c.ciudad, Profesión: c.profesion,
+  Unidades: c.unidades.join(', '), ['Monto total (' + MON + ')']: Math.round(c.monto), Asesor: c.asesor, 'Medio de contacto': c.canal, 'Última reserva': c.ultima })));
 /* ---- ficha de operación ---- */
 let VID = null, VACT = null, PLAN = [];
 const setV = (id, val) => { $(id).value = val ?? ''; };
@@ -563,6 +590,7 @@ function abrirVenta(uid) {
   $('#fVen').reset();
   setV('#oE', v ? v.estado : 'reservado'); setV('#oF', v ? v.fecha : hoyS()); setV('#oFC', v && v.fecha_contrato); setV('#oMo', v ? v.modalidad || '' : 'Preventa');
   setV('#oC', v && v.cliente); setV('#oD', v && v.documento); setV('#oT', v && v.telefono); setV('#oM', v && v.email); setV('#oG', v && v.grupo);
+  setV('#oTI', v && v.tipo_inversion); setV('#oCi', v && v.ciudad); setV('#oPr', v && v.profesion);
   setV('#oA', v && (v.asesor || v.vendedor)); setV('#oI', v && v.intermediario); setV('#oR', v && v.referidor); setV('#oCa', v && v.canal);
   setV('#oMon', v ? v.moneda || PANEL.moneda : PANEL.moneda); setV('#oP', v ? nf(v.precio_cerrado || 0) : (u.precio_preventa ? nf(u.precio_preventa) : precioDe(u) ? nf(precioDe(u)) : ''));
   setV('#oTC', v && v.moneda === 'USD' ? nf(v.tc || pn('tc') || 0) : ''); setV('#oRes', v && v.monto_reserva != null ? nf(v.monto_reserva) : '');
@@ -643,6 +671,7 @@ $('#oK').addEventListener('click', async e => { const tr = e.target.closest('tr[
 $$('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('on'));
 $('#fVen').onsubmit = async ev => { ev.preventDefault();
   const b = { estado: $('#oE').value, fecha: $('#oF').value, fecha_contrato: $('#oFC').value, modalidad: $('#oMo').value, cliente: $('#oC').value, documento: $('#oD').value, telefono: $('#oT').value, email: $('#oM').value,
+    tipo_inversion: $('#oTI').value, ciudad: $('#oCi').value.trim(), profesion: $('#oPr').value.trim(),
     grupo: $('#oG').value.trim() || $('#oC').value.trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 40), asesor: $('#oA').value, intermediario: $('#oI').value, referidor: $('#oR').value, canal: $('#oCa').value,
     moneda: $('#oMon').value, precio_cerrado: pInt($('#oP').value), tc: $('#oMon').value === 'USD' ? pInt($('#oTC').value) : null, monto_reserva: pInt($('#oRes').value), moneda_reserva: $('#oMon').value,
     forma_pago: $('#oFP').value, notas: $('#oO').value, revisar: $('#oRev').value, cuotas: PLAN.map(c => ({ id: c.id, concepto: c.concepto, fecha: c.fecha, monto: c.monto, pagado: c.id ? undefined : c.pagado, monto_pagado: c.id ? undefined : c.monto_pagado, fecha_pago: c.fecha_pago })) };
@@ -1025,6 +1054,7 @@ function leerPlanilla(wb) {
       if (asesor) VD.set('asesor|' + asesor, { tipo: 'asesor', nombre: asesor }); if (inter) VD.set('intermediario|' + inter, { tipo: 'intermediario', nombre: inter, empresa: inter.includes(' - ') ? inter.split(' - ')[0] : '' }); if (ref) VD.set('referidor|' + ref, { tipo: 'referidor', nombre: ref });
       V.push({ unidad_id: id, estado: est, cliente: cliente || ('(sin nombre)' + (inter ? ' · bloqueo ' + inter : '')), fecha: fR, fecha_contrato: fC, precio_cerrado: mc ? mc.monto : null, moneda: mon, tc: mon !== PANEL.moneda || mon === 'USD' ? (pInt(g('TC')) || pn('tc') || null) : null,
         monto_reserva: reserva, moneda_reserva: monRes, modalidad: limpio(g('CIERRE EN')) || '', asesor, intermediario: inter, referidor: ref, canal: CANALES[canalT] || tit(canalT), forma_pago: fp,
+        tipo_inversion: (t => /VIVIENDA/.test(t) && /INVERS/.test(t) ? 'Vivienda e inversión' : /VIVIENDA/.test(t) ? 'Vivienda' : /INVERS/.test(t) ? 'Inversión' : '')(limpio(g('TIPO DE INVERSI')).toUpperCase()), ciudad: tit(g('CIUDAD')), profesion: limpio(g('PROFESI')),
         grupo: cliente ? cliente.toLowerCase().slice(0, 40) : '', revisar: al.join(' · '), precio_lista_al_cierre: u.precio_lista, cuotas });
       if (al.length) W.push([id, cliente || '—', al]);
     }); if (filas > f0) hecha = true; });
@@ -1061,7 +1091,7 @@ $('#fPw').onsubmit = async ev => { ev.preventDefault(); try { await api('/admin/
 
 /* ===================== EXPORTAR ===================== */
 function xls(nombre, filas) { if (!window.XLSX) return toast('Cargando el exportador, probá en un segundo'); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ '': 'Sin datos' }]), nombre.slice(0, 30)); XLSX.writeFile(wb, `${PANEL.marca} - ${nombre}.xlsx`); toast('Excel descargado'); }
-const filaV = v => { const u = UM.get(v.unidad_id) || {}; return { Unidad: v.unidad_id, Torre: torreDe(v.unidad_id), Tipología: nomTip(u.tip), 'm²': u.m2, Estado: EST[v.estado], Cliente: v.cliente, Documento: v.documento, Teléfono: v.telefono, Email: v.email,
+const filaV = v => { const u = UM.get(v.unidad_id) || {}; return { Unidad: v.unidad_id, Torre: torreDe(v.unidad_id), Tipología: nomTip(u.tip), 'm²': u.m2, Estado: EST[v.estado], Cliente: v.cliente, Documento: v.documento, Teléfono: v.telefono, Email: v.email, 'Tipo de inversión': v.tipo_inversion || '', 'Ciudad o país': v.ciudad || '', Profesión: v.profesion || '',
   'Intermediario externo': v.intermediario, Asesor: v.asesor, Referidor: v.referidor, 'Fecha de reserva': v.fecha, 'Monto de reserva': v.monto_reserva, Modalidad: v.modalidad, Moneda: v.moneda, 'Monto cerrado': v.precio_cerrado, TC: v.moneda === 'USD' ? tcDe(v) : '', ['Monto en ' + MON]: Math.round(gsV(v)),
   Cobrado: cobradoV(v), Saldo: (v.precio_cerrado || 0) - cobradoV(v), 'Forma de pago': v.forma_pago, 'Medio de contacto': v.canal, 'Fecha de contrato': v.fecha_contrato, 'A revisar': v._al.join(' · '), Notas: v.notas }; };
 $('#xU').onclick = () => xls('Unidades', D.unidades.map(u => ({ Unidad: u.id, [PANEL.grupo]: u.grupo, Tipología: nomTip(u.tip), 'm²': u.m2, Estado: EST[u.estado], ['Preventa (' + MON + ')']: u.precio_preventa, ['Durante obra (' + MON + ')']: u.precio_obra, ['Lista (' + MON + ')']: u.precio_lista, ['Contado (' + MON + ')']: u.precio_contado, 'Durante obra (USD)': u.usd_obra, 'Mostrar en web': u.mostrar_precio ? 'Sí' : 'No', Vistas: vistas(u.id), Consultas: consultasU(u.id), Cliente: (VU.get(u.id) || {}).cliente || '' })));
@@ -1073,12 +1103,12 @@ $('#xAll').onclick = () => { if (!window.XLSX) return toast('Cargando, probá en
   const tc = pn('tc') || 1;
   if (!PANEL.planillaPinedo) add('Lista de precios', D.unidades.map(u => { const v = VU.get(u.id) || {}, PR = PANEL.precios || ['preventa', 'obra', 'lista', 'contado'], o = { UNIDAD: u.id, [String(PANEL.grupo).toUpperCase()]: u.grupo || '', TIPOLOGÍA: nomTip(u.tip), SUPERFICIE: u.m2 };
     [['preventa', 'PRECIO PREVENTA', 'precio_preventa'], ['obra', 'PRECIO DURANTE OBRA', 'precio_obra'], ['lista', 'PRECIO LISTA', 'precio_lista'], ['contado', 'PRECIO CONTADO', 'precio_contado']].forEach(([k, h, f]) => { if (PR.includes(k)) o[h] = u[f] ?? ''; });
-    return Object.assign(o, { ESTADO: u.estado === 'libre' ? '' : EST[u.estado].replace(/a$/, 'o'), 'NOMBRE DEL CLIENTE': v.cliente || '', 'INTERMEDIARIO EXTERNO': v.intermediario || '', 'NOMBRE DEL ASESOR': v.asesor || '', 'NOMBRE DEL REFERIDOR': v.referidor || '',
+    return Object.assign(o, { ESTADO: u.estado === 'libre' ? '' : EST[u.estado].replace(/a$/, 'o'), 'NOMBRE DEL CLIENTE': v.cliente || '', 'TIPO DE INVERSIÓN': v.tipo_inversion || '', 'CIUDAD O PAÍS': v.ciudad || '', 'PROFESIÓN': v.profesion || '', 'INTERMEDIARIO EXTERNO': v.intermediario || '', 'NOMBRE DEL ASESOR': v.asesor || '', 'NOMBRE DEL REFERIDOR': v.referidor || '',
       'FECHA DE RESERVA': v.fecha || '', 'MONTO DE RESERVA': v.monto_reserva ?? '', 'CIERRE EN': v.modalidad || '', 'MONTO CERRADO': v.precio_cerrado ?? '', MONEDA: v.moneda || '', TC: v.tc || '', 'FORMA DE PAGO': v.forma_pago || '', 'MEDIO DE CONTACTO': v.canal || '', 'FECHA DE CONTRATO': v.fecha_contrato || '' }); }));
   else add('Lista de precios', D.unidades.map(u => { const v = VU.get(u.id) || {}; const m = String(u.id).match(/^([TC])(\d)-(.+)$/) || []; const idp = m[1] === 'T' && /^PB/.test(m[3]) ? '00' + m[3].slice(2) : m[3];
     return { TORRE: 'T' + (m[2] || ''), ID: idp, TIPO: m[1] === 'C' ? 'Cochera' : 'Departamento', TIPOLOGÍA: nomTip(u.tip), SUPERFICIE: u.m2, 'PRECIO PREVENTA (USD)': u.precio_preventa ? Math.round(u.precio_preventa / tc) : '', 'PRECIO DURANTE OBRA (USD)': u.usd_obra ?? (u.precio_obra ? Math.round(u.precio_obra / tc) : ''),
       'PRECIO LISTA (USD)': u.precio_lista ? Math.round(u.precio_lista / tc) : '', 'PRECIO CONTADO (USD)': u.precio_contado ? Math.round(u.precio_contado / tc) : '', 'PRECIO PREVENTA (Gs)': u.precio_preventa, 'PRECIO DURANTE OBRA (Gs)': u.precio_obra, 'PRECIO LISTA (Gs)': u.precio_lista, 'PRECIO CONTADO (Gs)': u.precio_contado,
-      ESTADO: u.estado === 'libre' ? '' : EST[u.estado].replace(/a$/, 'o'), 'NOMBRE DEL CLIENTE': v.cliente || '', 'INTERMEDIARIO EXTERNO': v.intermediario || '', 'NOMBRE DEL ASESOR': v.asesor || '', 'NOMBRE DEL REFERIDOR': v.referidor || '', 'FECHA DE RESERVA': v.fecha || '', 'MONTO DE RESERVA': v.monto_reserva ?? '', 'CIERRE EN': v.modalidad || '',
+      ESTADO: u.estado === 'libre' ? '' : EST[u.estado].replace(/a$/, 'o'), 'NOMBRE DEL CLIENTE': v.cliente || '', 'TIPO DE INVERSIÓN': v.tipo_inversion || '', 'CIUDAD O PAÍS': v.ciudad || '', 'PROFESIÓN': v.profesion || '', 'INTERMEDIARIO EXTERNO': v.intermediario || '', 'NOMBRE DEL ASESOR': v.asesor || '', 'NOMBRE DEL REFERIDOR': v.referidor || '', 'FECHA DE RESERVA': v.fecha || '', 'MONTO DE RESERVA': v.monto_reserva ?? '', 'CIERRE EN': v.modalidad || '',
       'MONTO CERRADO': v.precio_cerrado ?? '', MONEDA: v.moneda || '', 'FORMA DE PAGO': v.forma_pago || '', 'MEDIO DE CONTACTO': v.canal || '', 'FECHA DE CONTRATO': v.fecha_contrato || '' }; }));
   add('Operaciones', D.ventas.map(filaV)); add('Cuotas', D.cuotas.map(c => { const v = D.ventas.find(x => x.id === c.venta_id) || {}; return { Unidad: v.unidad_id, Cliente: v.cliente, N: c.n, Concepto: c.concepto, Vence: c.fecha, Moneda: v.moneda, Monto: c.monto, Cobrado: c.monto_pagado || 0, Estado: c.pagado ? 'Cobrada' : 'Pendiente' }; }));
   add('Cobros', D.pagos.map(p => { const v = D.ventas.find(x => x.id === p.venta_id) || {}; return { Fecha: p.fecha, Unidad: v.unidad_id, Cliente: v.cliente, Monto: p.monto, Moneda: v.moneda, Medio: p.medio, Comprobante: p.comprobante }; }));

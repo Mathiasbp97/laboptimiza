@@ -63,7 +63,7 @@ const ALTERS = [
   "ALTER TABLE ventas ADD COLUMN moneda TEXT DEFAULT 'PYG'", 'ALTER TABLE ventas ADD COLUMN modalidad TEXT', 'ALTER TABLE ventas ADD COLUMN monto_reserva INTEGER',
   'ALTER TABLE ventas ADD COLUMN moneda_reserva TEXT', 'ALTER TABLE ventas ADD COLUMN fecha_contrato TEXT', 'ALTER TABLE ventas ADD COLUMN asesor TEXT',
   'ALTER TABLE ventas ADD COLUMN intermediario TEXT', 'ALTER TABLE ventas ADD COLUMN referidor TEXT', 'ALTER TABLE ventas ADD COLUMN canal TEXT',
-  'ALTER TABLE ventas ADD COLUMN forma_pago TEXT', 'ALTER TABLE ventas ADD COLUMN grupo TEXT', 'ALTER TABLE ventas ADD COLUMN revisar TEXT',
+  'ALTER TABLE ventas ADD COLUMN forma_pago TEXT', 'ALTER TABLE ventas ADD COLUMN tipo_inversion TEXT', 'ALTER TABLE ventas ADD COLUMN ciudad TEXT', 'ALTER TABLE ventas ADD COLUMN profesion TEXT', 'ALTER TABLE ventas ADD COLUMN grupo TEXT', 'ALTER TABLE ventas ADD COLUMN revisar TEXT',
   'ALTER TABLE ventas ADD COLUMN tc INTEGER', 'ALTER TABLE ventas ADD COLUMN precio_lista_al_cierre INTEGER',
   'ALTER TABLE cuotas ADD COLUMN notas TEXT',
   // bases de la versión «piso/pos» (Vidalta): columnas que la versión actual necesita
@@ -117,6 +117,8 @@ async function parametros(db) {
   const P = Object.assign({}, PARAM_DEF); results.forEach(r => { P[r.k] = r.v; }); return P;
 }
 // Campos de una venta (alta y edición)
+// perfil del comprador (base de datos para ofrecer nuevos proyectos)
+const perfil = (db, id, c) => db.prepare('UPDATE ventas SET tipo_inversion=?, ciudad=?, profesion=? WHERE id=?').bind(c.tipo_inversion, c.ciudad, c.profesion, id).run();
 function camposVenta(b, prev = {}) {
   const v = k => (b[k] !== undefined ? b[k] : prev[k]);
   return {
@@ -125,7 +127,8 @@ function camposVenta(b, prev = {}) {
     monto_reserva: ent(v('monto_reserva')), moneda_reserva: mon(v('moneda_reserva') || v('moneda')), fecha_contrato: fec(v('fecha_contrato')),
     asesor: txt(v('asesor') ?? v('vendedor'), 80), intermediario: txt(v('intermediario'), 80), referidor: txt(v('referidor'), 80), canal: txt(v('canal'), 40),
     forma_pago: txt(v('forma_pago'), 1500), grupo: txt(v('grupo'), 40), revisar: txt(v('revisar'), 300), tc: ent(v('tc')), notas: txt(v('notas'), 1000),
-    precio_lista_al_cierre: ent(v('precio_lista_al_cierre'))};
+    precio_lista_al_cierre: ent(v('precio_lista_al_cierre')),
+    tipo_inversion: txt(v('tipo_inversion'), 40), ciudad: txt(v('ciudad'), 80), profesion: txt(v('profesion'), 80)};
 }
 const CUOTA_SQL = 'INSERT INTO cuotas (venta_id,n,concepto,fecha,monto,pagado,fecha_pago,monto_pagado,notas) VALUES (?,?,?,?,?,?,?,?,?)';
 const cuotaStmt = (db, vid, i, c) => db.prepare(CUOTA_SQL).bind(vid, i, txt(c.concepto, 40) || 'Cuota', fec(c.fecha), ent(c.monto) || 0,
@@ -290,6 +293,7 @@ export async function onRequest(ctx) {
           VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
           .bind(id, c.estado, c.cliente, c.documento, c.telefono, c.email, c.fecha, c.precio_cerrado, c.asesor, c.notas, t, t, yo.email + ' (planilla)', c.moneda, c.modalidad, c.monto_reserva, c.moneda_reserva, c.fecha_contrato, c.asesor, c.intermediario, c.referidor, c.canal, c.forma_pago, c.grupo, c.revisar, c.tc, c.precio_lista_al_cierre).run();
         const vid = r.meta.last_row_id;
+        await perfil(db, vid, c);
         const C = Array.isArray(x.cuotas) ? x.cuotas : [];
         if (C.length) await db.batch(C.map((k, i) => cuotaStmt(db, vid, i + 1, k)));
         if (c.precio_cerrado) await generarComisiones(db, vid, P, vendedores);
@@ -344,6 +348,7 @@ export async function onRequest(ctx) {
         VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
         .bind(id, c.estado, c.cliente, c.documento, c.telefono, c.email, c.fecha || t.slice(0, 10), c.precio_cerrado, c.asesor, c.notas, t, t, yo.email, c.moneda, c.modalidad, c.monto_reserva, c.moneda_reserva, c.fecha_contrato, c.asesor, c.intermediario, c.referidor, c.canal, c.forma_pago, c.grupo, c.revisar, c.tc, c.precio_lista_al_cierre ?? u.precio_lista).run();
       const vid = r.meta.last_row_id;
+      await perfil(db, vid, c);
       if (cuotas.length) await db.batch(cuotas.map((k, i) => cuotaStmt(db, vid, i + 1, k)));
       await db.prepare('UPDATE unidades SET estado=?, updated_at=? WHERE id=?').bind(c.estado, t, id).run();
       await generarComisiones(db, vid, await parametros(db), (await db.prepare('SELECT * FROM vendedores').all()).results);
@@ -359,6 +364,7 @@ export async function onRequest(ctx) {
       const t = ahora();
       await db.prepare(`UPDATE ventas SET estado=?, cliente=?, documento=?, telefono=?, email=?, fecha=?, precio_cerrado=?, vendedor=?, notas=?, moneda=?, modalidad=?, monto_reserva=?, moneda_reserva=?, fecha_contrato=?, asesor=?, intermediario=?, referidor=?, canal=?, forma_pago=?, grupo=?, revisar=?, tc=?, updated_at=? WHERE id=?`)
         .bind(c.estado, c.cliente, c.documento, c.telefono, c.email, c.fecha, c.precio_cerrado, c.asesor, c.notas, c.moneda, c.modalidad, c.monto_reserva, c.moneda_reserva, c.fecha_contrato, c.asesor, c.intermediario, c.referidor, c.canal, c.forma_pago, c.grupo, c.revisar, c.tc, t, v.id).run();
+      await perfil(db, v.id, c);
       if (Array.isArray(body.cuotas)) {   // reemplaza el plan: las cuotas con cobros se conservan
         const conPago = (await db.prepare('SELECT id FROM cuotas WHERE venta_id=? AND (pagado=1 OR monto_pagado>0)').bind(v.id).all()).results.map(r => r.id);
         await db.prepare(`DELETE FROM cuotas WHERE venta_id=? AND NOT (pagado=1 OR monto_pagado>0)`).bind(v.id).run();
